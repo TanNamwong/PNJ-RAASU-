@@ -1,5 +1,5 @@
 /* PNJ RAASU service worker  — เปลี่ยน VERSION ทุกครั้งที่อัพเดท (ใช้ bump_version.py) */
-const VERSION = '2.10.2';
+const VERSION = '2.11.0';
 const CACHE = 'pnj-raasu-' + VERSION;
 const CORE = ['./', './index.html', './style.css', './app.js', './pi.js', './pi-stats.js'];
 const SHELL = [

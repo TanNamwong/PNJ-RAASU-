@@ -385,3 +385,38 @@ select.pi-in{appearance:auto;padding:10px 8px;font-size:15px}
 .st-mt td,.st-mt th{text-align:center}
 @media print{.st-i,.st-k{break-inside:avoid}.st-g2{grid-template-columns:1fr 1fr}}
 .pi-kinds{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+
+/* ---- iPad / แท็บเล็ต: เต็มจอ ใช้เป็นเครื่องหลัก (เมนูซ้าย + เนื้อหากว้าง) ---- */
+@media screen and (min-width:768px){
+  body{max-width:none;margin:0;padding:calc(var(--sat) + 14px) calc(28px + env(safe-area-inset-right,0px)) calc(36px + var(--sab)) calc(116px + env(safe-area-inset-left,0px))}
+  .top,#view{max-width:1120px;margin-left:auto;margin-right:auto}
+  .tabs{left:0;top:0;bottom:0;transform:none;width:calc(100px + env(safe-area-inset-left,0px));max-width:none;flex-direction:column;justify-content:flex-start;gap:6px;
+    padding:calc(var(--sat) + 18px) 8px calc(16px + var(--sab)) calc(8px + env(safe-area-inset-left,0px));border-top:0;border-right:1px solid var(--line);box-shadow:4px 0 16px #0b3d2a0d}
+  .tabs button{flex:none;padding:12px 2px;font-size:12.5px;min-height:68px;justify-content:center}
+  .tabs button span{white-space:normal;text-align:center;line-height:1.2}
+  #toast{left:calc(50% + 58px);bottom:28px}
+  #banners{left:calc(100px + env(safe-area-inset-left,0px));right:0;max-width:none;align-items:center}
+  #banners>*{width:100%;max-width:760px}
+  .ov{align-items:center}
+  .sheet{max-width:760px;max-height:88dvh;border-radius:24px}
+  /* หน้าแรก: การ์ดเมนูมากคอลัมน์ขึ้น */
+  .grid{--cols:4}.grid[data-d="2"]{--cols:5}.grid[data-d="3"]{--cols:6}
+  /* ฟอร์ม: PI กับ Phlebitis วางคู่กัน */
+  .pi-card:has(.pi-pth){display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;align-items:start}
+  .pi-card:has(.pi-pth) .pi-pth{grid-column:1/-1}
+  .pi-card:has(.pi-pth) .pi-g{margin:0}
+  .pi-card>input[type=date],.pi-card>.pi-in[type=date]{max-width:340px}
+  #view>.btn{max-width:520px;margin-left:0;margin-right:0}
+  .pi-in{font-size:16px}
+  .pi-chip{padding:11px 18px}
+  /* วิเคราะห์ */
+  .st-kg{grid-template-columns:repeat(5,1fr);gap:12px}.st-k:first-child{grid-column:auto}
+  .st-ins{display:block;columns:2;column-gap:16px}.st-i{break-inside:avoid;margin-bottom:10px}
+  .st-g2{gap:28px}
+  .st-svg{max-height:200px}
+  .pi-ana-ctl{max-width:560px}
+}
+@media screen and (min-width:1100px){
+  .grid{--cols:5}.grid[data-d="2"]{--cols:6}.grid[data-d="3"]{--cols:8}
+  .st-ins{columns:3}
+}
