@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '2.11.0';
+const APP_VERSION = '2.12.0';
 const KEY = 'pnj_raasu_v1';
 const ICONS = ['🌡️','❄️','🧊','🩸','💉','🛡️','📋','❤️','🛏️','💧','🩺','💊','🩹','🧰','🔬','🧪','🦷','🫁','🧠','🚑','🧼','🧴','🏥','⭐','👑','🏆','📅','📝','📊','🔔'];
 const THEMES = {
@@ -133,7 +133,10 @@ function linksHTML() {
 }
 function render() {
   const v = $('#view');
-  if (tab === 'home') {
+  PNW.off();
+  if (tab === 'work') {
+    PNW.mount(v);
+  } else if (tab === 'home') {
     v.innerHTML = PI.homeHTML(); PI.after();
   } else if (tab === 'links') {
     v.innerHTML = linksHTML();
@@ -610,7 +613,7 @@ let reloading = false;
 function applyUpdate() {
   toast('กำลังอัพเดท…');
   const reload = () => { if (reloading) return; reloading = true; location.reload(); };
-  const FILES = ['./', 'index.html', 'style.css', 'app.js', 'pi.js', 'pi-stats.js', 'version.json'];
+  const FILES = ['./', 'index.html', 'style.css', 'app.js', 'pi.js', 'pi-stats.js', 'pn-work.js', 'version.json'];
   const hard = () => (window.caches ? caches.keys().then(k => Promise.all(k.map(x => caches.delete(x)))) : Promise.resolve())
     .then(() => reg ? reg.unregister() : 0).catch(() => {})
     .then(() => Promise.all(FILES.map(f => fetch(f, { cache: 'reload' }).catch(() => 0)))) // ล้างแคชเบราว์เซอร์ของไฟล์หลักก่อนโหลดใหม่
@@ -642,4 +645,4 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
 
 /* ---------- start ---------- */
 const q = new URLSearchParams(location.search).get('tab');
-setTab(['home', 'links', 'guide', 'phone', 'about'].includes(q) ? q : (q === 'history' ? 'about' : 'home'));
+setTab(['home', 'links', 'guide', 'work', 'phone', 'about'].includes(q) ? q : (q === 'history' ? 'about' : 'home'));
