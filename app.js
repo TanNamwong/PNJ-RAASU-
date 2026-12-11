@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '2.12.0';
+const APP_VERSION = '2.14.0';
 const KEY = 'pnj_raasu_v1';
 const ICONS = ['🌡️','❄️','🧊','🩸','💉','🛡️','📋','❤️','🛏️','💧','🩺','💊','🩹','🧰','🔬','🧪','🦷','🫁','🧠','🚑','🧼','🧴','🏥','⭐','👑','🏆','📅','📝','📊','🔔'];
 const THEMES = {
@@ -45,6 +45,8 @@ function defaults() {
       { id: 'g11', name: 'สวนล้างกระเพาะอาหาร', sub: 'Gastric Lavage', url: '', wi: '', eq: [], cat: 'ทางเดินอาหาร', icon: '🥤|💧', color: '#5d7a86' }
     ],
     gcats: ['หลอดเลือดและหัวใจ', 'เจาะ/ดูดสิ่งคัดหลั่ง', 'ทรวงอกและปอด', 'ไตและทางเดินปัสสาวะ', 'ทางเดินอาหาร'],
+    gcatMeta: {},
+    manuals: [],
     phones: [],
     depts: ['ห้องฉุกเฉิน', 'พยาบาล/หอผู้ป่วย', 'โภชนาการ', 'เวรเปล', 'รปภ.', 'ช่าง/ซ่อมบำรุง', 'เภสัช', 'ห้องปฏิบัติการ', 'สำนักงาน/IT'],
     favs: [], history: [], notify: false, dismissInstall: 0
@@ -112,6 +114,166 @@ function gcatChips() {
   const none = db.guides.filter(g => !(g.cat || '') || !db.gcats.includes(g.cat)).length;
   return c('', 'ทั้งหมด', db.guides.length) + db.gcats.map(x => c(x, x, gcatCount(x))).join('') + (none && db.gcats.length ? c('__none', 'ไม่ระบุหมวด', none) : '') + `<button type="button" class="mg" data-gcm>⚙ จัดการหมวดหมู่</button>`;
 }
+/* คู่มือ 2 ชั้น: หัวข้อ (ไอคอน) → รายการหัตถการ */
+const DEF_GICON = { 'หลอดเลือดและหัวใจ': ['❤️|🩸', '#e8553b'], 'เจาะ/ดูดสิ่งคัดหลั่ง': ['💉|💧', '#2f80d6'], 'ทรวงอกและปอด': ['🫁|💧', '#00a3a3'], 'ไตและทางเดินปัสสาวะ': ['💧|🩺', '#7b5cd6'], 'ทางเดินอาหาร': ['🥤|💧', '#d99a00'] };
+const gMeta = c => { const m = (db.gcatMeta || {})[c] || {}, d = DEF_GICON[c];
+  return { icon: m.icon || (d && d[0]) || '📂', color: m.color || (d && d[1]) || PALETTE[[...c].reduce((a, ch) => a + ch.charCodeAt(0), 0) % PALETTE.length] }; };
+let guideQ = '';
+function gcatCardsHTML() {
+  const known = new Set(db.gcats), none = db.guides.filter(g => !(g.cat || '') || !known.has(g.cat)).length;
+  const card = (key, name, m, n) => { const th = colorOf({ color: m.color });
+    return `<div class="card" style="--tint:${th[0]};--acc:${th[1]}"><a class="card-link" href="#" data-gc="${esc(key)}">${iconTile(m.icon)}<span class="name">${esc(name)}</span><span class="sub">${n} หัตถการ</span><span class="row"><span class="st ok">เปิดดู</span><span class="go">›</span></span></a></div>`; };
+  const items = db.gcats.map(c => card(c, c, gMeta(c), gcatCount(c)));
+  if (none) items.push(card('__none', 'ไม่ระบุหัวข้อ', { icon: '📂', color: '#5d7a86' }, none));
+  return `<div class="grid" data-d="${density(items.length + 1, false)}">${items.join('')}<button class="card add" data-gcadd><span><span class="plus">+</span>เพิ่มหัวข้อ</span></button></div>
+    <button type="button" class="btn alt" style="margin-top:14px" data-gcm>⚙ จัดการหัวข้อ (เรียงลำดับ / เปลี่ยนชื่อ / ลบ)</button>`;
+}
+const PROC = { id: 'proc', name: 'คู่มือการทำหัตถการ', icon: '🩺|🧰', color: '#2f9e8f' };
+let guideMan = ''; // '' = หน้ารวมคู่มือ • 'proc' = คู่มือหัตถการ • อื่นๆ = id ของคู่มือที่เพิ่มเอง
+function manualCardsHTML() {
+  const card = (key, m, sub) => { const th = colorOf({ color: m.color });
+    return `<div class="card" style="--tint:${th[0]};--acc:${th[1]}"><a class="card-link" href="#" data-gm="${esc(key)}">${iconTile(m.icon)}<span class="name">${esc(m.name)}</span><span class="sub">${esc(sub)}</span><span class="row"><span class="st ok">เปิดดู</span><span class="go">›</span></span></a></div>`; };
+  const items = [card('proc', PROC, db.guides.length + ' หัตถการ'), ...db.manuals.map(m => card(m.id, m, (m.steps || []).length ? m.steps.length + ' ขั้นตอน' : (m.sub || 'คู่มือ')))];
+  return `<h3 class="sec">📚 คู่มือทั้งหมด</h3><div class="grid" data-d="${density(items.length + 1, false)}">${items.join('')}<button class="card add" data-gmadd><span><span class="plus">+</span>เพิ่มคู่มือ</span></button></div>`;
+}
+function manualViewHTML(m) {
+  return `<div class="gbar"><button type="button" class="btn alt sm" data-gback>‹ คู่มือทั้งหมด</button><button type="button" class="btn alt sm" data-gmedit="${esc(m.id)}">✎ แก้ไขคู่มือ</button></div>
+    <h3 class="sec gh">${iconTile(m.icon)}<span>${esc(m.name)}</span></h3>
+    ${m.sub ? `<p class="hint" style="margin-top:0">${esc(m.sub)}</p>` : ''}
+    ${m.intro ? `<div class="gintro">${esc(m.intro)}</div>` : ''}
+    ${m.url ? `<a class="btn alt" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer" style="margin:10px 0">🔗 เปิดลิงก์ที่เกี่ยวข้อง</a>` : ''}
+    ${(m.steps || []).length ? `<ol class="gsteps">${m.steps.map((s, i) => `<li><span class="n">${i + 1}</span><div>${s.t ? `<p>${esc(s.t)}</p>` : ''}${s.img ? `<img src="${esc(s.img)}" alt="ภาพประกอบขั้นตอนที่ ${i + 1}" data-gimg="${m.id}:${i}">` : ''}</div></li>`).join('')}</ol>`
+      : '<div class="empty"><b>📝</b>ยังไม่มีเนื้อหา กด “แก้ไขคู่มือ” เพื่อเพิ่มขั้นตอน/รูปภาพ</div>'}`;
+}
+function guideBodyHTML() {
+  if (guideQ.trim()) {
+    const q = guideQ.trim().toLowerCase(), l = db.guides.filter(g => (g.name + ' ' + (g.sub || '') + ' ' + (g.cat || '')).toLowerCase().includes(q));
+    const ml = db.manuals.filter(m => (m.name + ' ' + (m.sub || '') + ' ' + (m.steps || []).map(s => s.t).join(' ')).toLowerCase().includes(q));
+    const mc = ml.map(m => { const th = colorOf({ color: m.color }); return `<div class="card" style="--tint:${th[0]};--acc:${th[1]}"><a class="card-link" href="#" data-gm="${esc(m.id)}">${iconTile(m.icon)}<span class="name">${esc(m.name)}</span><span class="sub">คู่มือ</span><span class="row"><span class="st ok">เปิดดู</span><span class="go">›</span></span></a></div>`; });
+    return l.length + ml.length ? `<div class="grid" data-d="${density(l.length + ml.length, true)}">${mc.join('')}${l.map(cardHTML).join('')}</div>` : '<div class="empty" style="padding:18px 0">ไม่พบสิ่งที่ค้นหา</div>';
+  }
+  if (!guideMan) return manualCardsHTML();
+  if (guideMan !== 'proc') { const m = db.manuals.find(x => x.id === guideMan); if (m) return manualViewHTML(m); guideMan = ''; return manualCardsHTML(); }
+  if (!guideCat) return `<div class="gbar"><button type="button" class="btn alt sm" data-gback>‹ คู่มือทั้งหมด</button></div><h3 class="sec gh">${iconTile(PROC.icon)}<span>${PROC.name}</span></h3>${gcatCardsHTML()}`;
+  const m = guideCat === '__none' ? { icon: '📂', color: '#5d7a86' } : gMeta(guideCat);
+  return `<div class="gbar"><button type="button" class="btn alt sm" data-gback>‹ หัวข้อทั้งหมด</button>${guideCat !== '__none' ? '<button type="button" class="btn alt sm" data-gcedit>✎ แก้ไขหัวข้อ</button>' : ''}</div>
+    <h3 class="sec gh">${iconTile(m.icon)}<span>${guideCat === '__none' ? 'ไม่ระบุหัวข้อ' : esc(guideCat)}</span></h3>${guideListHTML()}`;
+}
+function manualSheet(id) {
+  const old = db.manuals.find(x => x.id === id);
+  const m = old ? JSON.parse(JSON.stringify(old)) : { id: uid(), name: '', sub: '', icon: '📘', color: PALETTE[1], intro: '', url: '', steps: [] };
+  let [i1, i2] = m.icon.split('|'); i2 = i2 || ''; let slot = 1, cat = Object.keys(CATS)[0];
+  const ov = openSheet(old ? 'แก้ไขคู่มือ' : 'เพิ่มคู่มือ', `
+    <div id="mpv" class="pvbox"></div>
+    <label class="f" for="mName">📘 ชื่อคู่มือ</label><input type="text" id="mName" maxlength="60" placeholder="เช่น คู่มือสแกนนิ้วมือ / คู่มือติดตั้ง PSS" value="${esc(m.name)}">
+    <label class="f" for="mSub">📝 คำอธิบายสั้น (ไม่บังคับ)</label><input type="text" id="mSub" maxlength="80" value="${esc(m.sub)}">
+    <label class="f" for="mIntro">📄 รายละเอียด/ข้อควรรู้ (ไม่บังคับ)</label><textarea id="mIntro" rows="3" maxlength="1500">${esc(m.intro)}</textarea>
+    <label class="f" for="mUrl">🔗 ลิงก์ที่เกี่ยวข้อง (ไม่บังคับ)</label><input type="url" id="mUrl" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="https://..." value="${esc(m.url)}">
+    <label class="f">🪜 ขั้นตอน / เนื้อหา (ใส่รูปได้)</label><div id="mSteps"></div>
+    <button type="button" class="btn alt" data-mstep>＋ เพิ่มขั้นตอน</button>
+    <label class="f">เลือกไอคอน</label><div id="slot" class="slotbar"></div><div id="cats" class="cats"></div><div id="grid" class="icons"></div>
+    <input type="text" id="fEmoji" class="emo" placeholder="หรือพิมพ์/วางอีโมจิจากคีย์บอร์ดได้เลย 😀">
+    <label class="f">สีคู่มือ</label><div id="sw" class="colors"></div>
+    <div class="err" id="fErr"></div><button class="btn" id="mSave">✔ บันทึก</button>
+    ${old ? '<button class="btn warn" type="button" data-mdel style="margin-top:10px">🗑 ลบคู่มือนี้</button>' : ''}`);
+  const paint = () => {
+    const [tint, acc] = colorOf(m), ic = i2 ? i1 + '|' + i2 : i1;
+    $('#mpv', ov).innerHTML = `<div class="card" style="--tint:${tint};--acc:${acc};width:150px;margin:0 auto;min-height:0"><div class="card-link" style="min-height:0;align-items:center;text-align:center;padding:16px 12px">${iconTile(ic, 'big')}<span class="name" style="text-align:center">${esc($('#mName', ov).value || 'ชื่อคู่มือ')}</span></div></div>`;
+    $('#slot', ov).innerHTML = `<button data-slot="1" class="${slot === 1 ? 'on' : ''}">ไอคอนหลัก ${esc(i1)}</button><button data-slot="2" class="${slot === 2 ? 'on' : ''}">ไอคอนเสริม ${i2 ? esc(i2) : '＋'}</button>${i2 ? '<button data-slot="x" class="clr">ล้างเสริม</button>' : ''}`;
+    $('#cats', ov).innerHTML = Object.keys(CATS).map(c => `<button data-cat="${c}" class="${c === cat ? 'on' : ''}">${c}</button>`).join('');
+    $('#grid', ov).innerHTML = CATS[cat].map(e => `<button type="button" data-e="${e}" class="${e === (slot === 1 ? i1 : i2) ? 'on' : ''}">${e}</button>`).join('');
+    $('#sw', ov).innerHTML = PALETTE.map(c => `<button type="button" data-c="${c}" class="${c.toLowerCase() === m.color.toLowerCase() ? 'on' : ''}" style="background:${c}" aria-label="${c}"></button>`).join('');
+  };
+  const paintSteps = () => {
+    $('#mSteps', ov).innerHTML = m.steps.map((s, i) => `<div class="eqrow"><div class="eqtop"><span class="n">${i + 1}</span>
+      <textarea data-st="${i}" rows="2" maxlength="1200" placeholder="อธิบายขั้นตอน">${esc(s.t)}</textarea>
+      <button type="button" class="ib del" data-stdel="${i}" aria-label="ลบ">🗑</button></div>
+      <div class="stimg">${s.img ? `<img src="${esc(s.img)}" alt=""><button type="button" class="btn alt sm" data-stimgdel="${i}">ลบรูป</button>` : `<label class="btn alt sm">📷 เพิ่มรูป<input type="file" accept="image/*" hidden data-stimg="${i}"></label>`}</div></div>`).join('');
+  };
+  const shrink = file => new Promise(res => {
+    const r = new FileReader();
+    r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 900 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', .65)); };
+      im.onerror = () => res(''); im.src = r.result; };
+    r.onerror = () => res(''); r.readAsDataURL(file);
+  });
+  paint(); paintSteps();
+  $('#mName', ov).addEventListener('input', paint);
+  $('#fEmoji', ov).addEventListener('input', e => { const g = seg(e.target.value.trim())[0]; if (!g) return; if (slot === 1) i1 = g; else i2 = g; e.target.value = ''; paint(); });
+  ov.addEventListener('input', e => { const t = e.target; if (t.dataset && t.dataset.st !== undefined) m.steps[+t.dataset.st].t = t.value; });
+  ov.addEventListener('change', async e => {
+    const t = e.target; if (!t.dataset || t.dataset.stimg === undefined || !t.files[0]) return;
+    const d = await shrink(t.files[0]); if (!d) { toast('อ่านรูปไม่ได้'); return; }
+    m.steps[+t.dataset.stimg].img = d; paintSteps();
+  });
+  ov.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+    if (d.slot) { if (d.slot === 'x') { i2 = ''; slot = 1; } else slot = +d.slot; paint(); }
+    else if (d.cat) { cat = d.cat; paint(); }
+    else if (d.e) { if (slot === 1) i1 = d.e; else i2 = d.e; paint(); }
+    else if (d.c) { m.color = d.c; paint(); }
+    else if (d.mstep !== undefined) { m.steps.push({ t: '', img: '' }); paintSteps(); const ts = ov.querySelectorAll('[data-st]'); ts[ts.length - 1]?.focus(); }
+    else if (d.stdel !== undefined) { m.steps.splice(+d.stdel, 1); paintSteps(); }
+    else if (d.stimgdel !== undefined) { m.steps[+d.stimgdel].img = ''; paintSteps(); }
+    else if (d.mdel !== undefined) {
+      if (confirm(`ลบคู่มือ "${old.name}" ?`)) { db.manuals = db.manuals.filter(x => x.id !== old.id); guideMan = ''; save(); closeSheet(); render(); toast('ลบแล้ว'); }
+    } else if (b.id === 'mSave') {
+      const name = $('#mName', ov).value.trim(), url = normUrl($('#mUrl', ov).value);
+      if (!name) { $('#fErr', ov).textContent = 'กรุณาใส่ชื่อคู่มือ'; return; }
+      if (url === null) { $('#fErr', ov).textContent = 'ลิงก์ไม่ถูกต้อง (ต้องเป็น http หรือ https)'; return; }
+      Object.assign(m, { name, url, sub: $('#mSub', ov).value.trim(), intro: $('#mIntro', ov).value.trim(), icon: i2 ? i1 + '|' + i2 : i1, steps: m.steps.filter(s => s.t.trim() || s.img).map(s => ({ t: s.t.trim(), img: s.img || '' })) });
+      if (old) Object.assign(old, m); else db.manuals.push(m);
+      guideMan = m.id; save(); closeSheet(); render(); toast('บันทึกแล้ว');
+    }
+  });
+  if (!old) setTimeout(() => $('#mName', ov).focus(), 50);
+}
+function guideTabHTML() {
+  return `<section class="hello small"><div class="ht"><h2>📖 คู่มือ</h2><p>คู่มือการใช้งานและการเตรียมอุปกรณ์</p></div><div class="art"><img src="brain-nurse.svg" alt=""></div></section>
+    <input type="search" id="gq" class="gq" placeholder="🔍 ค้นหาคู่มือ / หัตถการ" value="${esc(guideQ)}" autocomplete="off">
+    <div id="gbody">${guideBodyHTML()}</div>`;
+}
+function catSheet(old) {
+  const meta = old ? gMeta(old) : { icon: '📂', color: PALETTE[0] };
+  let [i1, i2] = meta.icon.split('|'); i2 = i2 || ''; let slot = 1, cat = Object.keys(CATS)[0], color = meta.color;
+  const ov = openSheet(old ? 'แก้ไขหัวข้อ' : 'เพิ่มหัวข้อคู่มือ', `
+    <div id="cpv" class="pvbox"></div>
+    <label class="f" for="cName">📂 ชื่อหัวข้อ</label><input type="text" id="cName" maxlength="40" placeholder="เช่น ระบบประสาท" value="${esc(old || '')}">
+    <label class="f">เลือกไอคอน</label><div id="slot" class="slotbar"></div><div id="cats" class="cats"></div><div id="grid" class="icons"></div>
+    <input type="text" id="fEmoji" class="emo" placeholder="หรือพิมพ์/วางอีโมจิจากคีย์บอร์ดได้เลย 😀">
+    <label class="f">สีหัวข้อ</label><div id="sw" class="colors"></div>
+    <div class="err" id="fErr"></div><button class="btn" id="cSave">✔ บันทึก</button>`);
+  const paint = () => {
+    const [tint, acc] = colorOf({ color }), ic = i2 ? i1 + '|' + i2 : i1;
+    $('#cpv', ov).innerHTML = `<div class="card" style="--tint:${tint};--acc:${acc};width:150px;margin:0 auto;min-height:0"><div class="card-link" style="min-height:0;align-items:center;text-align:center;padding:16px 12px">${iconTile(ic, 'big')}<span class="name" style="text-align:center">${esc($('#cName', ov).value || 'ชื่อหัวข้อ')}</span></div></div>`;
+    $('#slot', ov).innerHTML = `<button data-slot="1" class="${slot === 1 ? 'on' : ''}">ไอคอนหลัก ${esc(i1)}</button><button data-slot="2" class="${slot === 2 ? 'on' : ''}">ไอคอนเสริม ${i2 ? esc(i2) : '＋'}</button>${i2 ? '<button data-slot="x" class="clr">ล้างเสริม</button>' : ''}`;
+    $('#cats', ov).innerHTML = Object.keys(CATS).map(c => `<button data-cat="${c}" class="${c === cat ? 'on' : ''}">${c}</button>`).join('');
+    $('#grid', ov).innerHTML = CATS[cat].map(e => `<button type="button" data-e="${e}" class="${e === (slot === 1 ? i1 : i2) ? 'on' : ''}">${e}</button>`).join('');
+    $('#sw', ov).innerHTML = PALETTE.map(c => `<button type="button" data-c="${c}" class="${c.toLowerCase() === color.toLowerCase() ? 'on' : ''}" style="background:${c}" aria-label="${c}"></button>`).join('');
+  };
+  paint();
+  $('#cName', ov).addEventListener('input', paint);
+  $('#fEmoji', ov).addEventListener('input', e => { const g = seg(e.target.value.trim())[0]; if (!g) return; if (slot === 1) i1 = g; else i2 = g; e.target.value = ''; paint(); });
+  ov.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+    if (d.slot) { if (d.slot === 'x') { i2 = ''; slot = 1; } else slot = +d.slot; paint(); }
+    else if (d.cat) { cat = d.cat; paint(); }
+    else if (d.e) { if (slot === 1) i1 = d.e; else i2 = d.e; paint(); }
+    else if (d.c) { color = d.c; paint(); }
+    else if (b.id === 'cSave') {
+      const n = $('#cName', ov).value.trim().slice(0, 40);
+      if (!n) { $('#fErr', ov).textContent = 'กรุณาใส่ชื่อหัวข้อ'; return; }
+      if (n !== old && db.gcats.includes(n)) { $('#fErr', ov).textContent = 'มีหัวข้อชื่อนี้อยู่แล้ว'; return; }
+      db.gcatMeta = db.gcatMeta || {};
+      if (old && n !== old) {
+        db.gcats[db.gcats.indexOf(old)] = n; db.guides.forEach(g => { if (g.cat === old) g.cat = n; }); delete db.gcatMeta[old]; if (guideCat === old) guideCat = n;
+      } else if (!old) db.gcats.push(n);
+      db.gcatMeta[n] = { icon: i2 ? i1 + '|' + i2 : i1, color };
+      save(); closeSheet(); render(); toast('บันทึกแล้ว');
+    }
+  });
+  if (!old) setTimeout(() => $('#cName', ov).focus(), 50);
+}
 function guideListHTML() {
   const d = density(db.guides.length + 1, true);
   const addCard = `<button class="card add" data-act="add"><span><span class="plus">+</span>เพิ่มหัตถการ</span></button>`;
@@ -141,10 +303,7 @@ function render() {
   } else if (tab === 'links') {
     v.innerHTML = linksHTML();
   } else if (tab === 'guide') {
-    v.innerHTML = `<section class="hello small"><div class="ht"><h2>📖 คู่มือ</h2><p>เตรียมอุปกรณ์ทำหัตถการ</p></div><div class="art"><img src="brain-nurse.svg" alt=""></div></section>
-      <h3 class="sec">รายการหัตถการต่างๆ</h3>
-      <div id="gcats" class="cats pd">${gcatChips()}</div>
-      <div id="glist">${guideListHTML()}</div>`;
+    v.innerHTML = guideTabHTML();
   } else if (tab === 'phone') {
     v.innerHTML = phoneHTML();
   } else {
@@ -329,7 +488,7 @@ function editSheet(id) {
 }
 async function exportData(auto) {
   let pi = null; try { pi = await PI.exportObj(); } catch (e) {}
-  const text = JSON.stringify({ app: 'PNJ RAASU', menus: db.menus, guides: db.guides, gcats: db.gcats, phones: db.phones, depts: db.depts, favs: db.favs, pi }, null, 1);
+  const text = JSON.stringify({ app: 'PNJ RAASU', menus: db.menus, guides: db.guides, gcats: db.gcats, gcatMeta: db.gcatMeta, manuals: db.manuals, phones: db.phones, depts: db.depts, favs: db.favs, pi }, null, 1);
   const dn = new Date(), pz = n => String(n).padStart(2, '0');
   const name = `pnj-raasu-backup-${dn.getFullYear()}-${pz(dn.getMonth() + 1)}-${pz(dn.getDate())}.json`;
   let how = '';
@@ -359,6 +518,8 @@ function importData(e) {
       db.menus = clean(j.menus);
       if (Array.isArray(j.guides)) db.guides = clean(j.guides);
       if (Array.isArray(j.phones)) db.phones = j.phones.filter(p => p && p.name && p.num).map(p => ({ id: String(p.id || uid()), name: String(p.name).slice(0, 60), num: String(p.num).slice(0, 40), note: String(p.note || '').slice(0, 60), icon: String(p.icon || '📞').slice(0, 8), dept: String(p.dept || '').slice(0, 40) }));
+      if (Array.isArray(j.manuals)) db.manuals = j.manuals.filter(x => x && x.name).slice(0, 100).map(x => ({ id: String(x.id || uid()), name: String(x.name).slice(0, 60), sub: String(x.sub || '').slice(0, 80), icon: String(x.icon || '📘').slice(0, 16), color: /^#[0-9a-f]{6}$/i.test(x.color) ? x.color : '#2f80d6', intro: String(x.intro || '').slice(0, 1500), url: normUrl(x.url) || '', steps: (Array.isArray(x.steps) ? x.steps : []).slice(0, 100).map(s => ({ t: String((s && s.t) || '').slice(0, 1200), img: /^data:image\/jpeg;base64,/.test(s && s.img) ? s.img : '' })) }));
+      if (j.gcatMeta && typeof j.gcatMeta === 'object') db.gcatMeta = Object.fromEntries(Object.entries(j.gcatMeta).slice(0, 100).map(([k, v]) => [String(k).slice(0, 40), { icon: String((v && v.icon) || '📂').slice(0, 16), color: /^#[0-9a-f]{6}$/i.test(v && v.color) ? v.color : '#1e9d57' }]));
       if (Array.isArray(j.gcats)) db.gcats = [...new Set(j.gcats.map(d => String(d).trim().slice(0, 40)).filter(Boolean))];
       db.guides.forEach(g => { if (g.cat && !db.gcats.includes(g.cat)) db.gcats.push(g.cat); });
       if (Array.isArray(j.depts)) db.depts = [...new Set(j.depts.map(d => String(d).trim().slice(0, 40)).filter(Boolean))];
@@ -454,8 +615,8 @@ function listManager(cfg) {
 const deptSheet = () => listManager({ title: 'จัดการหน่วยงาน', key: 'depts', itemKey: 'phones', field: 'dept', unit: 'เบอร์', addLabel: 'เพิ่มหน่วยงานใหม่', placeholder: 'เช่น ห้องผ่าตัด, ไอซียู',
   renamed: (o, n) => { if (phoneDept === o) phoneDept = n; }, refresh: () => { if (tab === 'phone') render(); } });
 const gcatSheet = () => listManager({ title: 'จัดการหมวดหมู่คู่มือ', key: 'gcats', itemKey: 'guides', field: 'cat', unit: 'หัตถการ', addLabel: 'เพิ่มหมวดหมู่ใหม่', placeholder: 'เช่น ระบบประสาท, แผลและการพันแผล',
-  renamed: (o, n) => { if (guideCat === o) guideCat = n; }, refresh: () => { if (tab === 'guide') render(); } });
-document.addEventListener('input', e => { if (e.target.id === 'pq') { phoneQ = e.target.value; $('#plist').innerHTML = phoneItems(); } });
+  renamed: (o, n) => { if (guideCat === o) guideCat = n; db.gcatMeta = db.gcatMeta || {}; if (db.gcatMeta[o]) { if (n) db.gcatMeta[n] = db.gcatMeta[o]; delete db.gcatMeta[o]; } }, refresh: () => { if (tab === 'guide') render(); } });
+document.addEventListener('input', e => { if (e.target.id === 'gq') { guideQ = e.target.value; $('#gbody').innerHTML = guideBodyHTML(); } if (e.target.id === 'pq') { phoneQ = e.target.value; $('#plist').innerHTML = phoneItems(); } });
 function phoneSheet(id) {
   const old = db.phones.find(p => p.id === id);
   const p = old ? { ...old } : { name: '', num: '', note: '', icon: '📞', dept: phoneDept };
@@ -527,7 +688,16 @@ document.addEventListener('click', e => {
     save(); render(); toast(i < 0 ? 'เพิ่มในรายการโปรดแล้ว' : 'นำออกจากรายการโปรดแล้ว'); return;
   }
   const gc = e.target.closest('[data-gc]');
-  if (gc) { guideCat = gc.dataset.gc; $('#gcats').innerHTML = gcatChips(); $('#glist').innerHTML = guideListHTML(); return; }
+  if (gc) { e.preventDefault(); guideCat = gc.dataset.gc; guideQ = ''; render(); scrollTo(0, 0); return; }
+  const gm = e.target.closest('[data-gm]');
+  if (gm) { e.preventDefault(); guideMan = gm.dataset.gm; guideCat = ''; guideQ = ''; render(); scrollTo(0, 0); return; }
+  if (e.target.closest('[data-gback]')) { if (guideCat) guideCat = ''; else guideMan = ''; render(); scrollTo(0, 0); return; }
+  if (e.target.closest('[data-gmadd]')) return manualSheet();
+  const gme = e.target.closest('[data-gmedit]'); if (gme) return manualSheet(gme.dataset.gmedit);
+  const gimg = e.target.closest('[data-gimg]');
+  if (gimg) { const [mid, k] = gimg.dataset.gimg.split(':'), mm = db.manuals.find(x => x.id === mid); if (mm && mm.steps[+k]) openSheet('ขั้นตอนที่ ' + (+k + 1), `<img src="${esc(mm.steps[+k].img)}" alt="" style="width:100%;border-radius:12px">`); return; }
+  if (e.target.closest('[data-gcadd]')) return catSheet();
+  if (e.target.closest('[data-gcedit]')) return catSheet(guideCat);
   if (e.target.closest('[data-gcm]')) return gcatSheet();
   const pd = e.target.closest('[data-pd]');
   if (pd) { phoneDept = pd.dataset.pd; $('#pdepts').innerHTML = deptChips(); $('#plist').innerHTML = phoneItems(); return; }
