@@ -342,10 +342,10 @@ const PI = (() => {
       <div class="pi-lb" style="margin-top:12px">เวลาที่ประเมิน (ใช้กับทุกคน)</div>
       <div class="pi-chips">${TIMES.map(t => `<button type="button" class="pi-chip${S.time === t ? ' on' : ''}" data-pi="time" data-t="${t}">${p2(t)}:00 น.</button>`).join('')}<button type="button" class="pi-chip${typeof S.time === 'string' && S.time ? ' on' : ''}" data-pi="ctimeon">✏️ กำหนดเอง</button></div>
       ${typeof S.time === 'string' && S.time ? `<div class="pi-kt"><span>เวลา</span><input type="time" class="pi-in" data-pi="ctime" value="${E(S.time)}"></div>` : ''}</div>`
-      + S.p.map((p, i) => `<div class="pi-card"><div class="pi-pth"><span class="pi-n">${i + 1}</span>
+      + S.p.map((p, i) => { const no = S.p.slice(0, i + 1).filter(x => !x.extra).length || 1; return `<div class="pi-card pi-pt pi-c${(no - 1) % 6 + 1}"><div class="pi-pth"><span class="pi-n">${no}${p.extra ? '+' : ''}</span>
         <input type="text" class="pi-in" inputmode="numeric" data-pi="hn" data-i="${i}" placeholder="HN ผู้ป่วย" value="${E(p.hn)}"></div>
         <div class="pi-g pi-gp"><div class="pi-gt"><span>🛏️ แผลกดทับ / ผิวหนัง</span><button type="button" class="pi-view" data-pi="view" data-k="pi">🖼️ ดูภาพ</button></div>${ynRow(i, 'pa', 'พบตั้งแต่แรกรับ')}${ynRow(i, 'ps', 'เกิดใน รพ.')}</div>
-        <div class="pi-g pi-gh"><div class="pi-gt"><span>💉 Phlebitis</span><button type="button" class="pi-view" data-pi="view" data-k="ph">🖼️ ดูภาพ</button></div>${ynRow(i, 'ha', 'พบตั้งแต่แรกรับ')}${ynRow(i, 'hs', 'เกิดใน รพ.')}</div><button type="button" class="btn alt" data-pi="${p.extra ? 'rmcard' : 'addcard'}" data-i="${i}">${p.extra ? 'ลบแผล/ตำแหน่งที่เพิ่ม' : '+ เพิ่มแผล/ตำแหน่งของ HN นี้'}</button><div id="piW${i}" aria-live="polite"></div></div>`).join('')
+        <div class="pi-g pi-gh"><div class="pi-gt"><span>💉 Phlebitis</span><button type="button" class="pi-view" data-pi="view" data-k="ph">🖼️ ดูภาพ</button></div>${ynRow(i, 'ha', 'พบตั้งแต่แรกรับ')}${ynRow(i, 'hs', 'เกิดใน รพ.')}</div><button type="button" class="btn alt" data-pi="${p.extra ? 'rmcard' : 'addcard'}" data-i="${i}">${p.extra ? 'ลบแผล/ตำแหน่งที่เพิ่ม' : '+ เพิ่มแผล/ตำแหน่งของ HN นี้'}</button><div id="piW${i}" aria-live="polite"></div></div>`; }).join('')
       + `<div id="piTop" aria-live="assertive"></div><button class="btn" data-pi="save">💾 บันทึกข้อมูล</button><button class="btn alt" data-pi="reset">ล้างฟอร์ม (เริ่มชุดใหม่)</button>`;
   }
   function repHTML() {

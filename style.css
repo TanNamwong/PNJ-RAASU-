@@ -473,3 +473,15 @@ textarea#mIntro,.eqtop textarea{width:100%;font:inherit;font-size:15px;padding:1
 .pi-bad{border:2px solid #c62828!important}
 .pi-ask{position:fixed;inset:0;z-index:60;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px}
 .pi-ask .pi-card{max-height:85%;overflow:auto;width:100%;max-width:420px;background:#fff}
+
+/* ---- สีประจำผู้ป่วยลำดับ 1–6 ---- */
+.pi-c1{--pt:#6a1b9a;--ptbg:#f1e3f7}
+.pi-c2{--pt:#00796b;--ptbg:#d9f2ee}
+.pi-c3{--pt:#c2185b;--ptbg:#fce1ec}
+.pi-c4{--pt:#5d4037;--ptbg:#eee3df}
+.pi-c5{--pt:#283593;--ptbg:#e1e5f7}
+.pi-c6{--pt:#6b6b00;--ptbg:#f3f3c9}
+.pi-card.pi-pt{border:3px solid var(--pt)}
+.pi-pt .pi-pth{background:var(--ptbg);border-radius:14px;padding:10px}
+.pi-pt .pi-n{background:var(--pt);color:#fff;font-weight:800}
+.pi-pt .pi-pth .pi-in{border:2px solid var(--pt);background:#fff;color:#12303a}
