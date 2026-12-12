@@ -7,21 +7,23 @@ const PI = (() => {
   const MN = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
   const LV = { h: ['gr.1','gr.2','gr.3','gr.4'] };
   const PI_TYPES = ['PI','MDRPI','MMPI','MARSI','IAD'];
-  const PI_GRADE = { PI: ['Stage 1','Stage 2','Stage 3','Stage 4','Unstageable','DTI'], IAD: ['Cat 1','Cat 2'] };
+  const PI_GRADE = { PI: ['Stage 1','Stage 2','Stage 3','Stage 4','Unstageable','DTPI'], MDRPI: ['Stage 1','Stage 2','Stage 3','Stage 4','Unstageable','DTPI'], IAD: ['Cat 1','Cat 2'] };
+  const LR = n => [n + 'ซ้าย', n + 'ขวา'], OTHER = 'อื่นๆ (พิมพ์เอง)';
+  const KL = { 'ครั้งแรก': 'เกิดใหม่ครั้งแรก', 'ตำแหน่งใหม่': 'เกิดใหม่ตำแหน่งอื่น', 'เกิดซ้ำ': 'เกิดซ้ำที่เดิมหลังหายแล้ว', 'ตำแหน่งเดิม': 'รายการเดิม ติดตามอาการ' };
   const LC = {
-    p: ['ท้ายทอย','ใบหู','จมูก','ปาก/ริมฝีปาก','สะบัก','หลัง','ก้นกบ','สะโพกซ้าย','สะโพกขวา','ก้น','ฝีเย็บ','ข้อศอก','ข้อมือ','ส้นเท้าซ้าย','ส้นเท้าขวา','ตาตุ่ม','อื่นๆ (พิมพ์เอง)'],
-    h: ['แขนซ้าย','แขนขวา','ขาซ้าย','ขาขวา','หลังมือซ้าย','หลังมือขวา','ข้อพับซ้าย','ข้อพับขวา','อื่นๆ (พิมพ์เอง)']
+    p: ['ท้ายทอย', ...LR('ใบหู'), 'จมูก', 'ปาก/ริมฝีปาก', ...LR('สะบัก'), 'หลัง', 'ก้นกบ/กระเบนเหน็บ', ...LR('แก้มก้น'), ...LR('ปุ่มกระดูกสะโพก'), ...LR('ปุ่มกระดูกรองนั่ง'), 'ฝีเย็บ', ...LR('ข้อศอก'), ...LR('ข้อมือ'), ...LR('ส้นเท้า'), ...LR('ตาตุ่ม'), OTHER],
+    h: [...LR('หลังมือ'), ...LR('ข้อมือ'), ...LR('แขนท่อนล่าง'), ...LR('ข้อพับแขน'), ...LR('ต้นแขน'), ...LR('หลังเท้า'), OTHER]
   };
-  const REF_PI = [['PI 1','#fbd9b0','ผิวแดง กดแล้วไม่จางหาย ผิวยังไม่ถลอก'],['PI 2','#f5b36b','ผิวหนังถลอก/พุพอง สูญเสียผิวบางส่วน'],['PI 3','#e8872a','สูญเสียผิวทั้งชั้น เห็นไขมันใต้ผิว'],['PI 4','#8f3d05','ลึกถึงกล้ามเนื้อ/กระดูก/เอ็น']];
+  const REF_PI = [['Stage 1','#fbd9b0','ผิวแดง กดแล้วไม่จางหาย ผิวยังไม่ถลอก'],['Stage 2','#f5b36b','ผิวหนังถลอก/พุพอง สูญเสียผิวบางส่วน'],['Stage 3','#e8872a','สูญเสียผิวทั้งชั้น เห็นไขมันใต้ผิว'],['Stage 4','#8f3d05','ลึกถึงกล้ามเนื้อ/กระดูก/เอ็น']];
   const REF_PH = [['Gr 0','#cfd8dc','ไม่มีอาการ'],['Gr 1','#bbdcf7','แดงบริเวณที่แทงเข็ม มี/ไม่มีปวด'],['Gr 2','#7fb8ee','ปวด แดง และ/หรือบวม'],['Gr 3','#3d86d6','ปวด แดง บวม คลำได้เป็นลำ/เป็นแนว'],['Gr 4','#1a4f9c','คลำได้เป็นลำยาว >1 นิ้ว มีหนอง']];
-  const CAUSES = ['Labetalol', 'KCl', 'Cordarone', 'Nicardipine', 'Omeprazole', 'Contrast'];
+  const CAUSES = ['Labetalol', 'Potassium chloride (KCl)', 'Amiodarone (Cordarone)', 'Nicardipine', 'Omeprazole', 'สารทึบรังสี'];
   const TREAT = {
     p: ['Cavilon No-Rinse Skin Cleanser', '3M Cavilon Durable Barrier Cream', 'Esenta Skin Barrier Spray', 'Stomahesive Powder', '3M Cavilon ADV Skin', 'Calmoseptine Ointment', 'ทำแผล'],
-    h: ['เปลี่ยนตำแหน่งให้ยา', 'ประคบเย็น', 'ทายา Reparil Gel']
+    h: ['ถอดสายและเปลี่ยนตำแหน่ง', 'ประคบเย็น', 'ทายา Reparil Gel']
   };
   // สรุปการรักษาเป็นข้อความเดียวเก็บใน k+'R' (กำหนดเอง ใช้ข้อความที่พิมพ์แทน)
   const treatText = (p, k) => (p[k + 'Rl'] || []).map(v => v === 'กำหนดเอง' ? (p[k + 'Rc'] || '').trim() : v).filter(Boolean).join(', ');
-  const KINDS = ['ครั้งแรก', 'ตำแหน่งเดิม', 'ตำแหน่งใหม่'];
+  const KINDS = ['ครั้งแรก', 'ตำแหน่งใหม่', 'เกิดซ้ำ', 'ตำแหน่งเดิม'];
   const FIELDS = ['pa','pad','pk','ptm','ps','psd','ha','had','hk','htm','hs','hsd','pat','pnw','pst','hat','hnw','hst','hac','hsc','paR','psR','haR','hsR'];
 
   const q = s => document.querySelector(s);
@@ -78,7 +80,7 @@ const PI = (() => {
   (function loadDraft() {
     try {
       const r = JSON.parse(localStorage.getItem(DRAFT));
-      if (r && Array.isArray(r.p) && r.p.length === 6) { r.p = r.p.map(p => Object.assign(blank(), p)); S = r; }
+      if (r && Array.isArray(r.p) && r.p.length >= 6) { r.p = r.p.map(p => Object.assign(blank(), p)); S = r; }
     } catch (e) {}
     if (!S) S = { date: today(), time: '', p: Array.from({ length: 6 }, blank) };
     if (!S.date || (!S.time && !S.p.some(p => p.hn))) S.date = today();
@@ -101,16 +103,24 @@ const PI = (() => {
   function cleanRec(r) {
     const date = String(r.date || ''), hn = String(r.hn || '').trim().slice(0, 30), time = normTime(r.time);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !hn || time === null) return null;
-    const o = { id: date + '|' + time + '|' + hn, date, time, hn };
+    const n = +r.n > 1 ? +r.n : 1, o = { id: date + '|' + time + '|' + hn + (n > 1 ? '|' + n : ''), date, time, hn, n };
     FIELDS.forEach(k => o[k] = String(r[k] || '').slice(0, /R$/.test(k) ? 300 : 80));
     ['ptm', 'htm', 'pat', 'hat', 'pst', 'hst'].forEach(k => { if (!HM.test(o[k])) o[k] = ''; });
     ['pnw', 'hnw'].forEach(k => { if (o[k] !== 'เพิ่มใหม่' && !KINDS.includes(o[k])) o[k] = ''; });
     ['pk', 'hk'].forEach(k => { if (o[k] !== 'เพิ่มใหม่') o[k] = 'แรกรับ'; });
     return o;
   }
+  const cleanDen = d => { const o = {}; ['pd', 'lines', 'cd'].forEach(k => { const v = Math.floor(+(d && d[k])); if (v > 0) o[k] = v; }); return o; };
+  const allRows = async () => (await Promise.all((await KV.keys()).filter(k => String(k).startsWith('h:')).map(k => KV.get(k)))).flat().filter(Boolean);
+  // ตัวหารรวมหลายเดือน: ใช้ได้เมื่อกรอกครบทุกเดือนในช่วง
+  async function analyzeMonths(ms, all) {
+    const ds = await Promise.all(ms.map(m => KV.get('den:' + m))), den = {};
+    ['pd', 'lines', 'cd'].forEach(k => { if (ds.every(d => d && d[k])) den[k] = ds.reduce((s, d) => s + d[k], 0); });
+    return PIS.analyze(all.filter(r => ms.includes(monthOf(r.date))), all.filter(r => monthOf(r.date) < ms[0]), den);
+  }
   async function exportObj() {
     const o = { v: 1, hist: {}, img: IMG };
-    for (const k of await KV.keys()) if (String(k).startsWith('h:')) o.hist[k] = await KV.get(k);
+    for (const k of await KV.keys()) if (/^(h|den):/.test(String(k))) o.hist[k] = await KV.get(k);
     return o;
   }
   async function importObj(o) {
@@ -123,6 +133,7 @@ const PI = (() => {
       hist[k].forEach(r => { const c = r && cleanRec(r); if (!c) return; const i = arr.findIndex(x => x.id === c.id); i >= 0 ? arr[i] = c : arr.push(c); n++; });
       await KV.set(k, arr);
     }
+    for (const k in hist) if (/^den:\d{4}-\d{2}$/.test(k)) await KV.set(k, cleanDen(hist[k]));
     if (o.img && typeof o.img === 'object') {
       ['pi', 'ph'].forEach(k => { if (typeof o.img[k] === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(o.img[k])) IMG[k] = o.img[k]; });
       await KV.set('img', IMG);
@@ -181,34 +192,98 @@ const PI = (() => {
 
   /* ---------- หน้าจอ ---------- */
   // ประกอบข้อความ ประเภท/เกรด/ตำแหน่ง ของแผลกดทับ เช่น PI2/ก้นกบ , IAD Cat 1/ก้น , MDRPI/ใบหู
+  const locOf = (p, k) => (p[k + 'P'] || '').startsWith('อื่นๆ') ? (p[k + 'O'] || '').trim() : (p[k + 'P'] || '');
+  const compose = (p, k) => k[0] === 'p' ? composeP(p, k) : [p[k + 'L'], locOf(p, k)].filter(Boolean).join('/');
+  // ข้อที่ต้องเลือกให้ครบเมื่อ "พบ"
+  function lacking(p) {
+    const out = [];
+    ['pa', 'ps', 'ha', 'hs'].forEach(k => {
+      if (p[k] !== 'มี') return; const g = k[0], m = [];
+      if (k[1] === 's' && !KINDS.includes(p[g + 'nw'])) m.push('สถานะ');
+      if ((g === 'h' || PI_GRADE[p[k + 'T'] || 'PI']) && !p[k + 'L']) m.push(g === 'p' ? 'ระยะ' : 'Grade');
+      if (!locOf(p, k)) m.push('ตำแหน่ง');
+      if (m.length) out.push({ k, miss: m, text: NAME[k] + ' ยังไม่ได้เลือก: ' + m.join(', ') });
+    });
+    return out;
+  }
+  /* ---------- ระบบเตือนก่อนบันทึก: err = ห้ามบันทึก, warn = ให้ตรวจสอบ ---------- */
+  const YN = ['pa', 'ps', 'ha', 'hs'];
+  const NAME = { pa: 'PI/ผิวหนัง แรกรับ', ps: 'PI/ผิวหนัง ใน รพ.', ha: 'Phlebitis แรกรับ', hs: 'Phlebitis ใน รพ.' };
+  const used = p => p.hn.trim() || YN.some(k => p[k]);
+  function check(p) {
+    const err = [], warn = [];
+    if (!used(p)) return { err, warn };
+    if (!p.hn.trim()) err.push('ยังไม่ได้ใส่ HN');
+    lacking(p).forEach(m => err.push(m.text));
+    const none = YN.filter(k => !p[k]);
+    if (none.length) warn.push('ยังไม่ได้เลือก พบ/ไม่พบ: ' + none.map(k => NAME[k]).join(', '));
+    YN.filter(k => p[k] === 'มี').forEach(k => {
+      const m = [];
+      if (k[0] === 'h' && !p[k + 'c']) m.push('ยา/สารที่ให้');
+      if (!(p[k + 'Rl'] || []).length) m.push('การดูแลรักษา');
+      if ((k[1] === 'a' || p[k[0] + 'nw']) && !p[k[0] + k[1] + 't']) m.push('เวลาที่พบ');
+      if (m.length) warn.push(NAME[k] + ' ยังไม่ระบุ: ' + m.join(', '));
+    });
+    ['p', 'h'].forEach(g => { if (p[g + 'a'] === 'มี' && p[g + 's'] === 'มี' && locOf(p, g + 'a') && locOf(p, g + 'a') === locOf(p, g + 's')) warn.push('ตำแหน่งแรกรับและใน รพ. ซ้ำกัน ตรวจว่าเป็นแผลเดียวกันหรือไม่'); });
+    return { err, warn };
+  }
+  function checkTop() {
+    const err = [];
+    if (!S.date) err.push('ยังไม่ได้เลือกวันที่ประเมิน'); else if (S.date > today()) err.push('วันที่ประเมินเป็นวันในอนาคต');
+    if (!S.time) err.push('ยังไม่ได้เลือกเวลาที่ประเมิน');
+    if (!S.p.some(p => p.hn.trim())) err.push('ยังไม่ได้ใส่ HN');
+    return err;
+  }
+  const list = (err, warn) => (err.length ? `<div class="pi-al e"><b>⛔ ต้องแก้ก่อนบันทึก</b><ul>${err.map(m => `<li>${E(m)}</li>`).join('')}</ul></div>` : '') + (warn.length ? `<div class="pi-al w"><b>⚠️ ควรตรวจสอบ</b><ul>${warn.map(m => `<li>${E(m)}</li>`).join('')}</ul></div>` : '');
+  function paint() {
+    document.querySelectorAll('.pi-bad').forEach(x => x.classList.remove('pi-bad'));
+    S.p.forEach((p, i) => {
+      const box = q('#piW' + i); if (!box) return;
+      const c = check(p); box.innerHTML = list(c.err, c.warn);
+      if (!used(p)) return;
+      const bad = sel => { const x = q(sel); if (x) x.classList.add('pi-bad'); };
+      if (!p.hn.trim()) bad(`[data-pi="hn"][data-i="${i}"]`);
+      lacking(p).forEach(({ k, miss }) => miss.forEach(m => bad(m === 'สถานะ' ? `[data-pi="kind"][data-i="${i}"][data-k="${k}"]` : `[data-pi="sel"][data-i="${i}"][data-k="${k}"][data-w="${m === 'ตำแหน่ง' ? 'P' : 'L'}"]`)));
+    });
+  }
+  // กล่องยืนยันในหน้า (ไม่ใช้ confirm() ซึ่งบางตัวแสดงผลบล็อก)
+  function ask(warn) {
+    return new Promise(res => {
+      const o = document.createElement('div'); o.className = 'pi-ask';
+      o.innerHTML = `<div class="pi-card">${list([], warn)}<button type="button" class="btn" data-a="0">กลับไปแก้ไข</button><button type="button" class="btn alt" data-a="1">ยืนยันบันทึก</button></div>`;
+      o.onclick = e => { const a = e.target.dataset.a; if (a === undefined) return; o.remove(); res(a === '1'); };
+      document.body.appendChild(o);
+    });
+  }
   function composeP(p, k) {
-    const T = p[k + 'T'] || 'PI', L = p[k + 'L'] || '', P = (p[k + 'P'] || '').startsWith('อื่นๆ') ? '' : (p[k + 'P'] || '');
+    const T = p[k + 'T'] || 'PI', L = p[k + 'L'] || '', P = locOf(p, k);
     let tg = T;
     if (T === 'PI' && L) tg = /^Stage \d$/.test(L) ? 'PI' + L.slice(6) : 'PI ' + L;
-    else if (T === 'IAD' && L) tg = 'IAD ' + L;
+    else if ((T === 'IAD' || T === 'MDRPI') && L) tg = T + ' ' + L;
     return [tg, P].filter(Boolean).join('/');
   }
   function ynRow(i, k, label) {
     const p = S.p[i], t = k[0] === 'p' ? 'p' : 'h', dk = k + 'd';
-    const b = (v, c) => `<button type="button" class="${c}${p[k] === v ? ' on' : ''}" data-pi="yn" data-i="${i}" data-k="${k}" data-v="${v}">${v}</button>`;
+    const b = (v, c) => `<button type="button" class="${c}${p[k] === v ? ' on' : ''}" data-pi="yn" data-i="${i}" data-k="${k}" data-v="${v}">${v === 'มี' ? 'พบ' : 'ไม่พบ'}</button>`;
     const first = k === 'pa' || k === 'ha', nw = t + 'nw', tk = first ? t + 'at' : t + 'st';
-    const kb = v => `<button type="button" class="${p[nw] === v ? 'on' : ''}" data-pi="kind" data-i="${i}" data-k="${k}" data-v="${v}">${v}</button>`;
+    const kb = v => `<button type="button" class="${p[nw] === v ? 'on' : ''}" data-pi="kind" data-i="${i}" data-k="${k}" data-v="${v}">${KL[v]}</button>`;
     let h = `<div class="pi-yn wrap"><span class="pi-lh"><span class="pi-yl">${label}</span></span><span class="pi-seg">${b('ไม่มี', 'no')}${b('มี', 'yes')}</span></div>`;
     if (!first && p[k] === 'มี') h += `<div class="pi-kind pi-kinds">${KINDS.map(kb).join('')}</div>`;
     if (p[k] === 'มี' && (first || KINDS.includes(p[nw]))) h += `<div class="pi-kt"><span>เวลาที่พบ</span><input type="time" class="pi-in" data-pi="ktime" data-i="${i}" data-k="${tk}" value="${E(p[tk])}"></div>`;
     if (p[k] === 'มี') {
-      const sel = (w, opts, val, ph, st) => `<select class="pi-in" data-pi="sel" data-i="${i}" data-k="${k}" data-w="${w}"${st ? ` style="${st}"` : ''}><option value="">${ph}</option>${opts.map(o => `<option${o === val ? ' selected' : ''}>${o}</option>`).join('')}</select>`;
+      const sel = (w, opts, val, ph, st) => `<select class="pi-in" data-pi="sel" data-i="${i}" data-k="${k}" data-w="${w}"${st ? ` style="${st}"` : ''}><option value="">${ph}</option>${opts.map(o => `<option value="${o}"${o === val ? ' selected' : ''}>${o.replace('gr.', 'Grade ')}</option>`).join('')}</select>`;
       const T = p[k + 'T'] || 'PI', grades = t === 'p' ? PI_GRADE[T] : LV.h;
-      if (t === 'p') h += `<div class="pi-types">${PI_TYPES.map(v => `<button type="button" class="${T === v ? 'on' : ''}" data-pi="ptype" data-i="${i}" data-k="${k}" data-v="${v}">${v}</button>`).join('')}</div>`;
+      const tb = v => `<button type="button" class="${T === v ? 'on' : ''}" data-pi="ptype" data-i="${i}" data-k="${k}" data-v="${v}">${v}</button>`;
+      if (t === 'p') h += `<div class="pi-lb" style="margin-top:8px">แผลกดทับ</div><div class="pi-types">${PI_TYPES.slice(0, 3).map(tb).join('')}</div><div class="pi-lb" style="margin-top:8px">การบาดเจ็บอื่นของผิวหนัง (ไม่ใช่แผลกดทับ)</div><div class="pi-types">${PI_TYPES.slice(3).map(tb).join('')}</div>`;
       if (t === 'h') {
         const cs = p[k + 'cS'] !== undefined ? p[k + 'cS'] : '', ck = k + 'c';
-        h += `<div class="pi-lb" style="margin-top:8px">สาเหตุที่ทำให้เกิด</div><div class="pi-types pi-cause">${CAUSES.concat('กำหนดเอง').map(v => `<button type="button" class="${cs === v ? 'on' : ''}" data-pi="cause" data-i="${i}" data-k="${k}" data-v="${v}">${v}</button>`).join('')}</div>`;
+        h += `<div class="pi-lb" style="margin-top:8px">ยา/สารที่ให้ทางตำแหน่งนี้</div><div class="pi-types pi-cause">${CAUSES.concat('กำหนดเอง').map(v => `<button type="button" class="${cs === v ? 'on' : ''}" data-pi="cause" data-i="${i}" data-k="${k}" data-v="${v}">${v}</button>`).join('')}</div>`;
         if (cs === 'กำหนดเอง') h += `<input type="text" class="pi-in" style="margin-top:8px" data-pi="det" data-i="${i}" data-k="${ck}" placeholder="ระบุสาเหตุ" maxlength="60" value="${E(p[ck])}">`;
       }
-      h += `<div class="pi-det">${grades ? sel('L', grades, p[k + 'L'], t === 'p' ? 'เกรด' : 'ระดับ') : ''}${sel('P', LC[t], p[k + 'P'], 'ตำแหน่ง', grades ? '' : 'grid-column:1/-1')}
-        <input type="text" class="pi-in" data-pi="det" data-i="${i}" data-k="${dk}" placeholder="ระดับ/ตำแหน่ง เช่น ${t === 'p' ? 'PI2/ก้นกบ' : 'gr.1/แขนซ้าย'}" value="${E(p[dk])}"></div>`;
+      h += `<div class="pi-det">${grades ? sel('L', grades, p[k + 'L'], t === 'p' ? (T === 'IAD' ? 'Category' : 'ระยะ (Stage)') : 'Grade') : ''}${sel('P', LC[t], p[k + 'P'], 'ตำแหน่ง', grades ? '' : 'grid-column:1/-1')}
+        ${(p[k + 'P'] || '').startsWith('อื่นๆ') ? `<input type="text" class="pi-in" data-pi="oth" data-i="${i}" data-k="${k}" placeholder="ระบุตำแหน่ง" maxlength="40" value="${E(p[k + 'O'])}">` : ''}</div>`;
       const rl = p[k + 'Rl'] || [];
-      h += `<div class="pi-lb" style="margin-top:8px">การรักษา${t === 'p' ? ' (ใช้ยา / ทำแผล)' : ''} <small>เลือกได้หลายข้อ</small></div><div class="pi-types pi-treat">${TREAT[t].concat('กำหนดเอง').map(v => `<button type="button" class="${rl.includes(v) ? 'on' : ''}" data-pi="treat" data-i="${i}" data-k="${k}" data-v="${v}">${v}</button>`).join('')}</div>`;
+      h += `<div class="pi-lb" style="margin-top:8px">การดูแลรักษาที่ให้ <small>เลือกได้หลายข้อ</small></div><div class="pi-types pi-treat">${TREAT[t].concat('กำหนดเอง').map(v => `<button type="button" class="${rl.includes(v) ? 'on' : ''}" data-pi="treat" data-i="${i}" data-k="${k}" data-v="${v}">${v}</button>`).join('')}</div>`;
       if (rl.includes('กำหนดเอง')) h += `<input type="text" class="pi-in" style="margin-top:8px" data-pi="rc" data-i="${i}" data-k="${k}" placeholder="ระบุการรักษา" maxlength="80" value="${E(p[k + 'Rc'])}">`;
     }
     return h;
@@ -265,17 +340,17 @@ const PI = (() => {
     })();
     return warn + `<div class="pi-card"><div class="pi-lb">วันที่ประเมิน</div><input type="date" class="pi-in" data-pi="date" value="${E(S.date)}">
       <div class="pi-lb" style="margin-top:12px">เวลาที่ประเมิน (ใช้กับทุกคน)</div>
-      <div class="pi-chips">${TIMES.map(t => `<button type="button" class="pi-chip${S.time === t ? ' on' : ''}" data-pi="time" data-t="${t}">${t} น.</button>`).join('')}<button type="button" class="pi-chip${typeof S.time === 'string' && S.time ? ' on' : ''}" data-pi="ctimeon">✏️ กำหนดเอง</button></div>
+      <div class="pi-chips">${TIMES.map(t => `<button type="button" class="pi-chip${S.time === t ? ' on' : ''}" data-pi="time" data-t="${t}">${p2(t)}:00 น.</button>`).join('')}<button type="button" class="pi-chip${typeof S.time === 'string' && S.time ? ' on' : ''}" data-pi="ctimeon">✏️ กำหนดเอง</button></div>
       ${typeof S.time === 'string' && S.time ? `<div class="pi-kt"><span>เวลา</span><input type="time" class="pi-in" data-pi="ctime" value="${E(S.time)}"></div>` : ''}</div>`
       + S.p.map((p, i) => `<div class="pi-card"><div class="pi-pth"><span class="pi-n">${i + 1}</span>
-        <input type="text" class="pi-in" inputmode="numeric" data-pi="hn" data-i="${i}" placeholder="HN ผู้ป่วยคนที่ ${i + 1}" value="${E(p.hn)}"></div>
-        <div class="pi-g pi-gp"><div class="pi-gt"><span>🛏️ แผลกดทับ (PI)</span><button type="button" class="pi-view" data-pi="view" data-k="pi">🖼️ ดูภาพ</button></div>${ynRow(i, 'pa', 'แรกรับ')}${ynRow(i, 'ps', 'ขณะนอน รพ.')}</div>
-        <div class="pi-g pi-gh"><div class="pi-gt"><span>💉 Phlebitis</span><button type="button" class="pi-view" data-pi="view" data-k="ph">🖼️ ดูภาพ</button></div>${ynRow(i, 'ha', 'แรกรับ')}${ynRow(i, 'hs', 'ขณะนอน รพ.')}</div></div>`).join('')
-      + `<button class="btn" data-pi="save">💾 บันทึกข้อมูล</button><button class="btn alt" data-pi="reset">ล้างฟอร์ม (เริ่มชุดใหม่)</button>`;
+        <input type="text" class="pi-in" inputmode="numeric" data-pi="hn" data-i="${i}" placeholder="HN ผู้ป่วย" value="${E(p.hn)}"></div>
+        <div class="pi-g pi-gp"><div class="pi-gt"><span>🛏️ แผลกดทับ / ผิวหนัง</span><button type="button" class="pi-view" data-pi="view" data-k="pi">🖼️ ดูภาพ</button></div>${ynRow(i, 'pa', 'พบตั้งแต่แรกรับ')}${ynRow(i, 'ps', 'เกิดใน รพ.')}</div>
+        <div class="pi-g pi-gh"><div class="pi-gt"><span>💉 Phlebitis</span><button type="button" class="pi-view" data-pi="view" data-k="ph">🖼️ ดูภาพ</button></div>${ynRow(i, 'ha', 'พบตั้งแต่แรกรับ')}${ynRow(i, 'hs', 'เกิดใน รพ.')}</div><button type="button" class="btn alt" data-pi="${p.extra ? 'rmcard' : 'addcard'}" data-i="${i}">${p.extra ? 'ลบแผล/ตำแหน่งที่เพิ่ม' : '+ เพิ่มแผล/ตำแหน่งของ HN นี้'}</button><div id="piW${i}" aria-live="polite"></div></div>`).join('')
+      + `<div id="piTop" aria-live="assertive"></div><button class="btn" data-pi="save">💾 บันทึกข้อมูล</button><button class="btn alt" data-pi="reset">ล้างฟอร์ม (เริ่มชุดใหม่)</button>`;
   }
   function repHTML() {
     return `<div class="pi-card"><div class="pi-noprint"><div class="pi-lb">เลือกเดือน</div><input type="month" class="pi-in" id="piMonth" data-pi="month" value="${E(repMonth || monthOf(S.date))}"></div>
-      <h2 class="pi-ptitle" id="piPT"></h2><div class="pi-stat" id="piStat"></div><div class="pi-tw" id="piTable"></div>
+      <div class="pi-noprint" id="piDen"></div><h2 class="pi-ptitle" id="piPT"></h2><div class="pi-stat" id="piStat"></div><div id="piSum"></div><div class="pi-tw" id="piTable"></div>
       <button class="btn pi-noprint" data-pi="print" style="margin-top:12px">🖨️ ส่งออกเป็น PDF</button>
       <p class="hint pi-noprint">กดแล้วเลือก “บันทึกเป็น PDF” ในหน้าต่างพิมพ์ของเครื่อง</p></div>
       ${autoHTML()}`;
@@ -304,7 +379,7 @@ const PI = (() => {
     const up = (k, t) => { const c = k === 'pi' ? 'pi' : 'ph'; return `<div class="pi-card" style="border-left:6px solid var(--${c})"><b style="color:var(--${c})">${t}</b>
       <img class="pi-up" src="${IMG[k] || 'ref-' + k + '.jpg'}" alt="${t}"><div class="pi-lb" style="margin-top:8px">${IMG[k] ? 'เปลี่ยนรูป' : 'รูปมาตรฐานของแอพ — อัปโหลดรูปของหน่วยงานเพื่อเปลี่ยนได้'}</div>
       <input type="file" accept="image/*" data-pi="file" data-k="${k}">${IMG[k] ? `<button class="btn alt sm" style="margin-top:8px" data-pi="delimg" data-k="${k}">ลบรูป</button>` : ''}</div>`; };
-    return up('pi', 'ภาพแผลกดทับ (PI)') + `<div class="pi-card" style="border-left:6px solid var(--pi)"><b style="color:var(--pi)">ประเภทแผลกดทับ</b><ul class="pi-defs"><li><b>PI</b> แผลกดทับ — เกรด Stage 1, 2, 3, 4, Unstageable, DTI</li><li><b>MDRPI</b> แผลกดทับที่เกี่ยวข้องกับอุปกรณ์ทางการแพทย์</li><li><b>MMPI</b> แผลกดทับที่เยื่อบุผิว</li><li><b>MARSI</b> การบาดเจ็บของผิวหนังจากการใช้อุปกรณ์ยึดติดทางการแพทย์</li><li><b>IAD</b> ผิวหนังอักเสบจากการสัมผัสสิ่งขับถ่าย — Cat 1, Cat 2</li></ul></div>`
+    return up('pi', 'ภาพแผลกดทับ (PI)') + `<div class="pi-card" style="border-left:6px solid var(--pi)"><b style="color:var(--pi)">ประเภทแผลกดทับ</b><ul class="pi-defs"><li><b>PI</b> แผลกดทับ — เกรด Stage 1, 2, 3, 4, Unstageable, DTPI</li><li><b>MDRPI</b> แผลกดทับที่เกี่ยวข้องกับอุปกรณ์ทางการแพทย์</li><li><b>MMPI</b> แผลกดทับที่เยื่อบุผิว</li><li><b>MARSI</b> การบาดเจ็บของผิวหนังจากการใช้อุปกรณ์ยึดติดทางการแพทย์</li><li><b>IAD</b> ผิวหนังอักเสบจากการสัมผัสสิ่งขับถ่าย — Cat 1, Cat 2</li></ul></div>`
       + up('ph', 'ระดับ Phlebitis') + `<div class="pi-card" style="border-left:6px solid var(--ph)"><b style="color:var(--ph)">แผนภาพย่อ ระดับ Phlebitis</b><div class="pi-ref">${refBox(REF_PH, false)}</div></div>`;
   }
   const MS = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
@@ -321,30 +396,30 @@ const PI = (() => {
     const inp = q('#piAMonth'); if (!inp) return;
     const m = inp.value || monthOf(S.date), n = anaRange, tok = ++RTOK; repMonth = m;
     const curM = Array.from({ length: n }, (_, i) => addM(m, i - n + 1)), prevM = Array.from({ length: n }, (_, i) => addM(m, i - 2 * n + 1));
-    const load = async ms => Promise.all(ms.map(loadMonth));
-    const [cl, pl] = await Promise.all([load(curM), load(prevM)]); if (tok !== RTOK || !q('#piAna')) return;
-    const cur = PIS.analyze(cl.flat()), prev = PIS.analyze(pl.flat());
+    const all = await allRows();
+    const cur = await analyzeMonths(curM, all), prev = await analyzeMonths(prevM, all); if (tok !== RTOK || !q('#piAna')) return;
     let byBucket, every, trendLabel, perMonth = null;
     if (n === 1) {
       const [y, mm] = m.split('-').map(Number), days = new Date(y, mm, 0).getDate();
       byBucket = Array.from({ length: days }, (_, i) => { const d = m + '-' + p2(i + 1), on = k => new Set(cur.items.filter(x => x.date === d && x.kind === k).map(x => x.hn)).size; return { l: String(i + 1), pi: on('pi'), ph: on('ph') }; });
       every = 5; trendLabel = 'รายวัน (จำนวนผู้ป่วยที่พบ)';
     } else {
-      perMonth = curM.map((mo, i) => ({ l: mLabel(mo), a: PIS.analyze(cl[i]) }));
+      perMonth = await Promise.all(curM.map(async mo => ({ l: mLabel(mo), a: await analyzeMonths([mo], all) })));
+      if (tok !== RTOK || !q('#piAna')) return;
       byBucket = perMonth.map(x => ({ l: x.l.split(' ')[0], pi: x.a.pi.pts, ph: x.a.ph.pts })); every = n > 6 ? 2 : 1; trendLabel = 'รายเดือน (จำนวนผู้ป่วยที่พบ)';
     }
     q('#piAT').textContent = 'วิเคราะห์สถิติ ' + (n === 1 ? 'เดือน' + MN[+m.split('-')[1] - 1] + ' ' + (+m.split('-')[0] + 543) : mLabel(curM[0]) + ' – ' + mLabel(m));
     q('#piAna').innerHTML = PIS.html(cur, prev, { byBucket, every, trendLabel, perMonth, prevLabel: n === 1 ? mLabel(prevM[0]) : mLabel(prevM[0]) + ' – ' + mLabel(prevM[n - 1]) });
   }
   const body = () => sub === 'ana' ? anaHTML() : sub === 'rep' ? repHTML() : sub === 'ref' ? refHTML() : formHTML();
-  function drawBody() { const b = q('#piBody'); if (b) b.innerHTML = body(); if (sub === 'rep') fillReport(); else if (sub === 'ana') fillAna(); }
+  function drawBody() { const b = q('#piBody'); if (b) b.innerHTML = body(); paint(); if (sub === 'rep') fillReport(); else if (sub === 'ana') fillAna(); }
 
   function homeHTML() {
     const chip = (s, l) => `<button type="button" class="${sub === s ? 'on' : ''}" data-pi="sub" data-s="${s}">${l}</button>`;
     const chips = `<div class="cats pi-subs pi-noprint">${chip('form', '📝 บันทึก')}${chip('rep', '📊 รายงาน')}${chip('ana', '📈 วิเคราะห์')}</div>`;
     return `<section class="hello small pi-noprint"><div class="ht"><h2 class="pi-h2"><span class="gt">ประเมิน PI / Phlebitis</span></h2><p class="pi-sub"><b style="color:var(--pi)">แผลกดทับ</b> • <b style="color:var(--ph)">หลอดเลือดดำอักเสบ</b></p></div><div class="art"><img src="brain-nurse.svg" alt=""></div></section>${chips}<div id="piBody">${body()}</div>`;
   }
-  function after() { if (sub === 'rep') fillReport(); else if (sub === 'ana') fillAna(); }
+  function after() { paint(); if (sub === 'rep') fillReport(); else if (sub === 'ana') fillAna(); }
 
   async function fillReport() {
     const inp = q('#piMonth'); if (!inp) return;
@@ -352,19 +427,23 @@ const PI = (() => {
     let rows = await loadMonth(m); if (tok !== RTOK || !q('#piTable')) return;
     const key = r => r.date + String(mins(r.time)).padStart(4, '0') + r.hn;
     rows = rows.slice().sort((a, b) => key(a).localeCompare(key(b)));
+    const an = await analyzeMonths([m], await allRows()), dn = (await KV.get('den:' + m)) || {}; if (tok !== RTOK || !q('#piTable')) return;
+    if (!q('#piDen').contains(document.activeElement) || q('#piDen').dataset.m !== m) q('#piDen').innerHTML = `<div class="pi-lb" style="margin-top:10px">ตัวหารของหอในเดือนนี้ (จากสถิติจริง นับผู้ป่วยทุกคน)</div>` + [['pd', 'วันนอนรวม (patient-days)'], ['lines', 'จำนวนสายสวนหลอดเลือดดำส่วนปลาย'], ['cd', 'จำนวนวันคาสายรวม (catheter-days)']].map(([k, l]) => `<input type="number" min="1" inputmode="numeric" class="pi-in" style="margin-top:6px" data-pi="den" data-k="${k}" data-m="${m}" placeholder="${l}" aria-label="${l}" value="${dn[k] || ''}">`).join('');
+    q('#piDen').dataset.m = m;
+    q('#piSum').innerHTML = rows.length ? PIS.summary(an) + PIS.REFS : '';
     const [y, mm] = m.split('-');
     q('#piPT').textContent = 'รายงานติดตามแผลกดทับและ Phlebitis เดือน' + (MN[+mm - 1] || '') + ' ' + (+y + 543);
-    const hs = new Set(rows.map(r => r.hn)), pi = new Set(rows.filter(r => r.pa === 'มี' || r.ps === 'มี').map(r => r.hn)), ph = new Set(rows.filter(r => r.ha === 'มี' || r.hs === 'มี').map(r => r.hn));
+    const hs = new Set(rows.map(r => r.hn)), pi = { size: an.pi.pts }, ph = { size: an.ph.pts };
     q('#piStat').innerHTML = `<span>บันทึก ${rows.length}</span><span>ผู้ป่วย ${hs.size} ราย</span><span class="sp">พบ PI ${pi.size} ราย</span><span class="sh">พบ Phlebitis ${ph.size} ราย</span>`;
-    const cell = (v, d) => v === 'มี' ? '<b>มี</b>' + (d ? ' (' + E(d) + ')' : '') : (v || '-');
+    const cell = (v, d) => v === 'มี' ? '<b>พบ</b>' + (d ? ' (' + E(d) + ')' : '') : (v || '-');
     const tmS = tm => tm ? ' <span class="pi-tm">' + E(tm) + ' น.</span>' : '';
-    const newS = (on, tm) => on ? ' <span class="pi-new">' + (on === true || on === 'เพิ่มใหม่' ? 'ใหม่' : E(on)) + (tm ? ' ' + E(tm) : '') + '</span>' : '';
+    const newS = (on, tm) => on ? ' <span class="pi-new">' + (on === true || on === 'เพิ่มใหม่' ? 'ใหม่' : E(KL[on] || on)) + (tm ? ' ' + E(tm) : '') + '</span>' : '';
     // แรกรับ: เวลาที่พบ (ข้อมูลเก่าที่เคยเลือก "เพิ่มใหม่" ที่แถวแรกรับ ยังแสดงเป็น ใหม่)
     const tr = r => r ? '<div class="pi-tr">รักษา: ' + E(r) + '</div>' : '';
-    const cellA = (v, d, tm, kd, ktm, c, r) => v === 'มี' ? '<b>มี</b>' + tmS(tm) + newS(kd === 'เพิ่มใหม่', ktm) + (d ? ' (' + E(d) + ')' : '') + cs(c) + tr(r) : (v || '-');
+    const cellA = (v, d, tm, kd, ktm, c, r) => v === 'มี' ? '<b>พบ</b>' + tmS(tm) + newS(kd === 'เพิ่มใหม่', ktm) + (d ? ' (' + E(d) + ')' : '') + cs(c) + tr(r) : (v || '-');
     const cs = c => c ? ' <span class="pi-cs">' + E(c) + '</span>' : '';
-    const cellS = (v, d, nw, tm, c, r) => v === 'มี' ? '<b>มี</b>' + newS(nw, tm) + (d ? ' (' + E(d) + ')' : '') + cs(c) + tr(r) : (v || '-');
-    q('#piTable').innerHTML = rows.length ? `<table class="pi-t"><tr><th>วันที่</th><th>น.</th><th>HN</th><th class="tp">PI แรกรับ</th><th class="tp">PI ขณะนอน/ใหม่</th><th class="tq">Ph แรกรับ</th><th class="tq">Ph ขณะนอน/ใหม่</th><th class="pi-noprint"></th></tr>`
+    const cellS = (v, d, nw, tm, c, r) => v === 'มี' ? '<b>พบ</b>' + newS(nw, tm) + (d ? ' (' + E(d) + ')' : '') + cs(c) + tr(r) : (v || '-');
+    q('#piTable').innerHTML = rows.length ? `<table class="pi-t"><tr><th>วันที่</th><th>น.</th><th>HN</th><th class="tp">ผิวหนัง แรกรับ</th><th class="tp">ผิวหนัง ใน รพ.</th><th class="tq">Ph แรกรับ</th><th class="tq">Ph ใน รพ.</th><th class="pi-noprint"></th></tr>`
       + rows.map(r => `<tr><td>${r.date.split('-').reverse().join('/')}</td><td>${E(r.time)}</td><td>${E(r.hn)}</td><td class="cp">${cellA(r.pa, r.pad, r.pat, r.pk, r.ptm, '', r.paR)}</td><td class="cp">${cellS(r.ps, r.psd, r.pnw, r.pst, '', r.psR)}</td><td class="cq">${cellA(r.ha, r.had, r.hat, r.hk, r.htm, r.hac, r.haR)}</td><td class="cq">${cellS(r.hs, r.hsd, r.hnw, r.hst, r.hsc, r.hsR)}</td><td class="pi-noprint"><button class="pi-x" data-pi="del" data-id="${E(r.id)}" data-m="${m}">ลบ</button></td></tr>`).join('') + '</table>'
       : '<div class="empty" style="padding:24px 0">ยังไม่มีข้อมูลในเดือนนี้</div>';
   }
@@ -374,6 +453,8 @@ const PI = (() => {
     const t = e.target.closest('[data-pi]'); if (!t) return;
     const a = t.dataset.pi, d = t.dataset;
     if (a === 'sub') { sub = d.s; render(); scrollTo(0, 0); }
+    else if (a === 'addcard') { const h = S.p[+d.i].hn.trim(); if (!h) return say('ใส่ HN ก่อน'); S.p.splice(+d.i + 1, 0, Object.assign(blank(), { hn: h, extra: true, pa: 'ไม่มี', ps: 'ไม่มี', ha: 'ไม่มี', hs: 'ไม่มี' })); saveDraft(); drawBody(); }
+    else if (a === 'rmcard') { S.p.splice(+d.i, 1); saveDraft(); drawBody(); }
     else if (a === 'time') { S.time = S.time === +d.t ? '' : +d.t; saveDraft(); drawBody(); }
     else if (a === 'yn') {
       const p = S.p[+d.i], k = d.k; p[k] = p[k] === d.v ? '' : d.v;
@@ -406,18 +487,30 @@ const PI = (() => {
     }
     else if (a === 'ctimeon') { S.time = (typeof S.time === 'string' && S.time) ? '' : nowHM(); saveDraft(); drawBody(); }
     else if (a === 'save') {
-      if (!S.time) return say('เลือกเวลาที่ประเมินก่อน');
-      const ps = S.p.filter(p => p.hn.trim());
-      if (!ps.length) return say('ยังไม่ได้ใส่ HN');
-      const miss = ps.filter(p => !(p.pa && p.ps && p.ha && p.hs));
-      if (miss.length && !confirm('HN ' + miss.map(p => p.hn.trim()).join(', ') + ' ยังเลือกไม่ครบทุกข้อ บันทึกเลยหรือไม่?')) return;
-      const recs = ps.map(p => { const r = { date: S.date, time: S.time, hn: p.hn }; FIELDS.forEach(k => r[k] = p[k] || ''); return cleanRec(r); }).filter(Boolean);
+      paint();
+      const top = checkTop(), cs = S.p.map(check);
+      q('#piTop').innerHTML = list(top, []);
+      const first = cs.findIndex(c => c.err.length);
+      if (top.length || first >= 0) {
+        say('ยังบันทึกไม่ได้ ดูข้อความสีแดง');
+        const x = top.length ? q('#piTop') : q('#piW' + first); if (x.scrollIntoView) x.scrollIntoView({ block: 'center' });
+        return;
+      }
+      const ps = S.p.filter(p => p.hn.trim()), warn = [];
+      S.p.forEach(p => check(p).warn.forEach(m => warn.push('HN ' + p.hn.trim() + ' • ' + m)));
+      const old = await loadMonth(monthOf(S.date)), over = [...new Set(ps.map(p => p.hn.trim()))].filter(h => old.some(r => r.date === S.date && r.time === S.time && r.hn === h));
+      if (over.length) warn.push('HN ' + over.join(', ') + ' มีบันทึกวันและเวลานี้แล้ว การบันทึกจะเขียนทับ');
+      const dup = ps.filter(p => !p.extra).map(p => p.hn.trim()).filter((h, n, a) => a.indexOf(h) !== n);
+      if (dup.length) warn.push('ใส่ HN ซ้ำ: ' + [...new Set(dup)].join(', '));
+      if (warn.length && !(await ask(warn))) return;
+      const seen = {};
+      const recs = ps.map(p => { const h = p.hn.trim(), r = { date: S.date, time: S.time, hn: h, n: seen[h] = (seen[h] || 0) + 1 }; FIELDS.forEach(k => r[k] = p[k] || ''); ['pa', 'ps', 'ha', 'hs'].forEach(k => r[k + 'd'] = p[k] === 'มี' ? compose(p, k) : ''); return cleanRec(r); }).filter(Boolean);
       await saveRecords(recs);
       const bk = await autoBackup();
       say('บันทึกแล้ว ' + recs.length + ' คน ✓' + (bk === 'folder' ? ' • สำรองลงโฟลเดอร์แล้ว' : bk ? ' • สำรองไฟล์ลงเครื่องแล้ว (Downloads)' : ' (กด “ล้างฟอร์ม” เพื่อเริ่มชุดใหม่)')); drawBody();
     }
     else if (a === 'reset') {
-      if (!confirm('ล้างฟอร์มผู้ป่วยทั้ง 6 คน? (ข้อมูลที่บันทึกแล้วไม่หาย)')) return;
+      if (!confirm('ล้างฟอร์มผู้ป่วยทั้งหมด? (ข้อมูลที่บันทึกแล้วไม่หาย)')) return;
       S.p = Array.from({ length: 6 }, blank); S.time = ''; S.date = today(); saveDraft(); drawBody(); scrollTo(0, 0);
     }
     else if (a === 'del') {
@@ -437,16 +530,18 @@ const PI = (() => {
     else if (t.dataset.pi === 'ktime') { S.p[+t.dataset.i][t.dataset.k] = t.value; saveDraft(); }
     else if (t.dataset.pi === 'ctime') { S.time = HM.test(t.value) ? t.value : ''; saveDraft(); }
     else if (t.dataset.pi === 'rc') { const p = S.p[+t.dataset.i], k = t.dataset.k; p[k + 'Rc'] = t.value; p[k + 'R'] = treatText(p, k); saveDraft(); }
+    else if (t.dataset.pi === 'oth') { const p = S.p[+t.dataset.i], k = t.dataset.k; p[k + 'O'] = t.value; p[k + 'd'] = compose(p, k); saveDraft(); }
     else if (t.dataset.pi === 'det') { S.p[+t.dataset.i][t.dataset.k] = t.value; saveDraft(); }
   });
+  document.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.pi) paint(); });
   document.addEventListener('change', e => {
     const t = e.target; if (!t.dataset || !t.dataset.pi) return;
     const a = t.dataset.pi;
-    if (a === 'sel') {
+    if (a === 'den') { const m = t.dataset.m, v = t.value; KV.get('den:' + m).then(d => KV.set('den:' + m, cleanDen(Object.assign({}, d, { [t.dataset.k]: v })))).then(() => { try { localStorage.setItem(HAS, '1'); } catch (e) {} say('บันทึกตัวหารแล้ว'); fillReport(); }); }
+    else if (a === 'sel') {
       const p = S.p[+t.dataset.i], k = t.dataset.k; p[k + t.dataset.w] = t.value;
-      const loc = (p[k + 'P'] || '').startsWith('อื่นๆ') ? '' : p[k + 'P'];
-      p[k + 'd'] = k[0] === 'p' ? composeP(p, k) : [p[k + 'L'], loc].filter(Boolean).join('/'); saveDraft(); drawBody();
-      if ((p[k + 'P'] || '').startsWith('อื่นๆ')) { const x = q(`input[data-pi="det"][data-i="${t.dataset.i}"][data-k="${k}d"]`); if (x) x.focus(); }
+      p[k + 'd'] = compose(p, k); saveDraft(); drawBody();
+      if ((p[k + 'P'] || '').startsWith('อื่นๆ')) { const x = q(`input[data-pi="oth"][data-i="${t.dataset.i}"][data-k="${k}"]`); if (x) x.focus(); }
     }
     else if (a === 'month') { repMonth = t.value; fillReport(); }
     else if (a === 'amonth') { if (t.value) { repMonth = t.value; fillAna(); } }

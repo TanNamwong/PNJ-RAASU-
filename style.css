@@ -464,3 +464,12 @@ textarea#mIntro,.eqtop textarea{width:100%;font:inherit;font-size:15px;padding:1
 .eqtop textarea{flex:1;min-width:0}
 .stimg{display:flex;align-items:center;gap:10px;margin-top:6px}.stimg img{height:56px;border-radius:8px}
 @media screen and (min-width:768px){.gsteps{display:grid;grid-template-columns:1fr 1fr}.gsteps img{max-height:340px;object-fit:contain}}
+
+/* ---- ระบบเตือนก่อนบันทึก ---- */
+.pi-al{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.5}
+.pi-al ul{margin:4px 0 0;padding-left:18px}
+.pi-al.e{background:#fdecec;color:#9b1c1c;border:1px solid #e5a0a0}
+.pi-al.w{background:#fff6dc;color:#6b4a00;border:1px solid #e8cd7a}
+.pi-bad{border:2px solid #c62828!important}
+.pi-ask{position:fixed;inset:0;z-index:60;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px}
+.pi-ask .pi-card{max-height:85%;overflow:auto;width:100%;max-width:420px;background:#fff}

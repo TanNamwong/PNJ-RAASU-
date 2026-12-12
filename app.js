@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '2.14.0';
+const APP_VERSION = '2.17.0';
 const KEY = 'pnj_raasu_v1';
 const ICONS = ['🌡️','❄️','🧊','🩸','💉','🛡️','📋','❤️','🛏️','💧','🩺','💊','🩹','🧰','🔬','🧪','🦷','🫁','🧠','🚑','🧼','🧴','🏥','⭐','👑','🏆','📅','📝','📊','🔔'];
 const THEMES = {
@@ -112,7 +112,7 @@ const gcatCount = c => db.guides.filter(g => (g.cat || '') === c).length;
 function gcatChips() {
   const c = (v, label, n) => `<button type="button" data-gc="${esc(v)}" class="${guideCat === v ? 'on' : ''}">${esc(label)} <small>${n}</small></button>`;
   const none = db.guides.filter(g => !(g.cat || '') || !db.gcats.includes(g.cat)).length;
-  return c('', 'ทั้งหมด', db.guides.length) + db.gcats.map(x => c(x, x, gcatCount(x))).join('') + (none && db.gcats.length ? c('__none', 'ไม่ระบุหมวด', none) : '') + `<button type="button" class="mg" data-gcm>⚙ จัดการหมวดหมู่</button>`;
+  return c('', 'ทั้งหมด', db.guides.length) + db.gcats.map(x => c(x, x, gcatCount(x))).join('') + (none && db.gcats.length ? c('__none', 'ไม่ระบุหมวด', none) : '') + `<button type="button" class="mg" data-gcadd>＋ เพิ่มหัวข้อ</button><button type="button" class="mg" data-gcm>⚙ จัดการหัวข้อ</button>`;
 }
 /* คู่มือ 2 ชั้น: หัวข้อ (ไอคอน) → รายการหัตถการ */
 const DEF_GICON = { 'หลอดเลือดและหัวใจ': ['❤️|🩸', '#e8553b'], 'เจาะ/ดูดสิ่งคัดหลั่ง': ['💉|💧', '#2f80d6'], 'ทรวงอกและปอด': ['🫁|💧', '#00a3a3'], 'ไตและทางเดินปัสสาวะ': ['💧|🩺', '#7b5cd6'], 'ทางเดินอาหาร': ['🥤|💧', '#d99a00'] };
@@ -154,10 +154,10 @@ function guideBodyHTML() {
   }
   if (!guideMan) return manualCardsHTML();
   if (guideMan !== 'proc') { const m = db.manuals.find(x => x.id === guideMan); if (m) return manualViewHTML(m); guideMan = ''; return manualCardsHTML(); }
-  if (!guideCat) return `<div class="gbar"><button type="button" class="btn alt sm" data-gback>‹ คู่มือทั้งหมด</button></div><h3 class="sec gh">${iconTile(PROC.icon)}<span>${PROC.name}</span></h3>${gcatCardsHTML()}`;
-  const m = guideCat === '__none' ? { icon: '📂', color: '#5d7a86' } : gMeta(guideCat);
-  return `<div class="gbar"><button type="button" class="btn alt sm" data-gback>‹ หัวข้อทั้งหมด</button>${guideCat !== '__none' ? '<button type="button" class="btn alt sm" data-gcedit>✎ แก้ไขหัวข้อ</button>' : ''}</div>
-    <h3 class="sec gh">${iconTile(m.icon)}<span>${guideCat === '__none' ? 'ไม่ระบุหัวข้อ' : esc(guideCat)}</span></h3>${guideListHTML()}`;
+  const ed = guideCat && guideCat !== '__none' ? '<button type="button" class="btn alt sm" data-gcedit>✎ แก้ไขหัวข้อนี้</button>' : '';
+  return `<div class="gbar"><button type="button" class="btn alt sm" data-gback>‹ คู่มือทั้งหมด</button>${ed}</div>
+    <h3 class="sec gh">${iconTile(PROC.icon)}<span>${PROC.name}</span></h3>
+    <div id="gcats" class="cats pd">${gcatChips()}</div>${guideListHTML()}`;
 }
 function manualSheet(id) {
   const old = db.manuals.find(x => x.id === id);
@@ -285,7 +285,7 @@ function guideListHTML() {
   }
   const groups = [...db.gcats, '__none'].map(c => ({ c, l: db.guides.filter(g => inGroup(g, c)) })).filter(g => g.l.length);
   if (!groups.length || (groups.length === 1 && groups[0].c === '__none')) return `<div class="grid" data-d="${d}">${db.guides.map(cardHTML).join('')}${addCard}</div>`;
-  return groups.map(g => `<h4 class="grp">📂 ${g.c === '__none' ? 'ไม่ระบุหมวดหมู่' : esc(g.c)} <small>${g.l.length}</small></h4><div class="grid" data-d="${d}">${g.l.map(cardHTML).join('')}</div>`).join('')
+  return groups.map(g => `<h4 class="grp">${g.c === '__none' ? '📂' : iconInline(gMeta(g.c).icon)} ${g.c === '__none' ? 'ไม่ระบุหัวข้อ' : esc(g.c)} <small>${g.l.length}</small></h4><div class="grid" data-d="${d}">${g.l.map(cardHTML).join('')}</div>`).join('')
     + `<div class="grid" data-d="${d}" style="margin-top:14px">${addCard}</div>`;
 }
 function linksHTML() {
@@ -688,10 +688,10 @@ document.addEventListener('click', e => {
     save(); render(); toast(i < 0 ? 'เพิ่มในรายการโปรดแล้ว' : 'นำออกจากรายการโปรดแล้ว'); return;
   }
   const gc = e.target.closest('[data-gc]');
-  if (gc) { e.preventDefault(); guideCat = gc.dataset.gc; guideQ = ''; render(); scrollTo(0, 0); return; }
+  if (gc) { e.preventDefault(); guideCat = gc.dataset.gc; guideQ = ''; const y = scrollY; render(); scrollTo(0, gc.closest('.cats') ? y : 0); return; }
   const gm = e.target.closest('[data-gm]');
   if (gm) { e.preventDefault(); guideMan = gm.dataset.gm; guideCat = ''; guideQ = ''; render(); scrollTo(0, 0); return; }
-  if (e.target.closest('[data-gback]')) { if (guideCat) guideCat = ''; else guideMan = ''; render(); scrollTo(0, 0); return; }
+  if (e.target.closest('[data-gback]')) { guideCat = ''; guideMan = ''; render(); scrollTo(0, 0); return; }
   if (e.target.closest('[data-gmadd]')) return manualSheet();
   const gme = e.target.closest('[data-gmedit]'); if (gme) return manualSheet(gme.dataset.gmedit);
   const gimg = e.target.closest('[data-gimg]');
