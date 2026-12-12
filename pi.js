@@ -209,10 +209,11 @@ const PI = (() => {
   /* ---------- ระบบเตือนก่อนบันทึก: err = ห้ามบันทึก, warn = ให้ตรวจสอบ ---------- */
   const YN = ['pa', 'ps', 'ha', 'hs'];
   const NAME = { pa: 'PI/ผิวหนัง แรกรับ', ps: 'PI/ผิวหนัง ใน รพ.', ha: 'Phlebitis แรกรับ', hs: 'Phlebitis ใน รพ.' };
-  const used = p => p.hn.trim() || YN.some(k => p[k]);
+  const used = p => !p.empty && (p.hn.trim() || YN.some(k => p[k]));
   function check(p) {
     const err = [], warn = [];
-    if (!used(p)) return { err, warn };
+    if (p.empty) return { err, warn };
+    if (!used(p)) return { err: ['ยังไม่ได้ใส่ HN (ถ้าเตียงนี้ว่าง ให้กด “ไม่มีผู้ป่วย”)'], warn };
     if (!p.hn.trim()) err.push('ยังไม่ได้ใส่ HN');
     lacking(p).forEach(m => err.push(m.text));
     const none = YN.filter(k => !p[k]);
@@ -231,7 +232,7 @@ const PI = (() => {
     const err = [];
     if (!S.date) err.push('ยังไม่ได้เลือกวันที่ประเมิน'); else if (S.date > today()) err.push('วันที่ประเมินเป็นวันในอนาคต');
     if (!S.time) err.push('ยังไม่ได้เลือกเวลาที่ประเมิน');
-    if (!S.p.some(p => p.hn.trim())) err.push('ยังไม่ได้ใส่ HN');
+    if (S.p.every(p => p.empty)) err.push('เลือกไม่มีผู้ป่วยทุกเตียง ไม่มีข้อมูลให้บันทึก');
     return err;
   }
   const list = (err, warn) => (err.length ? `<div class="pi-al e"><b>⛔ ต้องแก้ก่อนบันทึก</b><ul>${err.map(m => `<li>${E(m)}</li>`).join('')}</ul></div>` : '') + (warn.length ? `<div class="pi-al w"><b>⚠️ ควรตรวจสอบ</b><ul>${warn.map(m => `<li>${E(m)}</li>`).join('')}</ul></div>` : '');
@@ -240,7 +241,7 @@ const PI = (() => {
     S.p.forEach((p, i) => {
       const box = q('#piW' + i); if (!box) return;
       const c = check(p); box.innerHTML = list(c.err, c.warn);
-      if (!used(p)) return;
+      if (p.empty) return;
       const bad = sel => { const x = q(sel); if (x) x.classList.add('pi-bad'); };
       if (!p.hn.trim()) bad(`[data-pi="hn"][data-i="${i}"]`);
       lacking(p).forEach(({ k, miss }) => miss.forEach(m => bad(m === 'สถานะ' ? `[data-pi="kind"][data-i="${i}"][data-k="${k}"]` : `[data-pi="sel"][data-i="${i}"][data-k="${k}"][data-w="${m === 'ตำแหน่ง' ? 'P' : 'L'}"]`)));
@@ -342,8 +343,9 @@ const PI = (() => {
       <div class="pi-lb" style="margin-top:12px">เวลาที่ประเมิน (ใช้กับทุกคน)</div>
       <div class="pi-chips">${TIMES.map(t => `<button type="button" class="pi-chip${S.time === t ? ' on' : ''}" data-pi="time" data-t="${t}">${p2(t)}:00 น.</button>`).join('')}<button type="button" class="pi-chip${typeof S.time === 'string' && S.time ? ' on' : ''}" data-pi="ctimeon">✏️ กำหนดเอง</button></div>
       ${typeof S.time === 'string' && S.time ? `<div class="pi-kt"><span>เวลา</span><input type="time" class="pi-in" data-pi="ctime" value="${E(S.time)}"></div>` : ''}</div>`
-      + S.p.map((p, i) => { const no = S.p.slice(0, i + 1).filter(x => !x.extra).length || 1; return `<div class="pi-card pi-pt pi-c${(no - 1) % 6 + 1}"><div class="pi-pth"><span class="pi-n">${no}${p.extra ? '+' : ''}</span>
-        <input type="text" class="pi-in" inputmode="numeric" data-pi="hn" data-i="${i}" placeholder="HN ผู้ป่วย" value="${E(p.hn)}"></div>
+      + S.p.map((p, i) => { const no = S.p.slice(0, i + 1).filter(x => !x.extra).length || 1; if (p.empty) return `<div class="pi-card pi-pt pi-c${(no - 1) % 6 + 1}"><div class="pi-pth"><span class="pi-n">${no}${p.extra ? '+' : ''}</span>
+        <input type="text" class="pi-in" inputmode="numeric" data-pi="hn" data-i="${i}" placeholder="HN ผู้ป่วย" value="${E(p.hn)}"${p.empty ? ' disabled' : ''}></div>${p.extra ? '' : `<button type="button" class="btn alt pi-empty" data-pi="empty" data-i="${i}" aria-pressed="${!!p.empty}">${p.empty ? '✓ เตียงว่าง ไม่มีผู้ป่วย (กดเพื่อยกเลิก)' : '🛏️ ไม่มีผู้ป่วย'}</button>`}</div>`; return `<div class="pi-card pi-pt pi-c${(no - 1) % 6 + 1}"><div class="pi-pth"><span class="pi-n">${no}${p.extra ? '+' : ''}</span>
+        <input type="text" class="pi-in" inputmode="numeric" data-pi="hn" data-i="${i}" placeholder="HN ผู้ป่วย" value="${E(p.hn)}"${p.empty ? ' disabled' : ''}></div>${p.extra ? '' : `<button type="button" class="btn alt pi-empty" data-pi="empty" data-i="${i}" aria-pressed="${!!p.empty}">${p.empty ? '✓ เตียงว่าง ไม่มีผู้ป่วย (กดเพื่อยกเลิก)' : '🛏️ ไม่มีผู้ป่วย'}</button>`}
         <div class="pi-g pi-gp"><div class="pi-gt"><span>🛏️ แผลกดทับ / ผิวหนัง</span><button type="button" class="pi-view" data-pi="view" data-k="pi">🖼️ ดูภาพ</button></div>${ynRow(i, 'pa', 'พบตั้งแต่แรกรับ')}${ynRow(i, 'ps', 'เกิดใน รพ.')}</div>
         <div class="pi-g pi-gh"><div class="pi-gt"><span>💉 Phlebitis</span><button type="button" class="pi-view" data-pi="view" data-k="ph">🖼️ ดูภาพ</button></div>${ynRow(i, 'ha', 'พบตั้งแต่แรกรับ')}${ynRow(i, 'hs', 'เกิดใน รพ.')}</div><button type="button" class="btn alt" data-pi="${p.extra ? 'rmcard' : 'addcard'}" data-i="${i}">${p.extra ? 'ลบแผล/ตำแหน่งที่เพิ่ม' : '+ เพิ่มแผล/ตำแหน่งของ HN นี้'}</button><div id="piW${i}" aria-live="polite"></div></div>`; }).join('')
       + `<div id="piTop" aria-live="assertive"></div><button class="btn" data-pi="save">💾 บันทึกข้อมูล</button><button class="btn alt" data-pi="reset">ล้างฟอร์ม (เริ่มชุดใหม่)</button>`;
@@ -453,6 +455,16 @@ const PI = (() => {
     const t = e.target.closest('[data-pi]'); if (!t) return;
     const a = t.dataset.pi, d = t.dataset;
     if (a === 'sub') { sub = d.s; render(); scrollTo(0, 0); }
+    else if (a === 'empty') {
+      const i = +d.i, p = S.p[i];
+      if (p.empty) p.empty = false;
+      else {
+        if ((p.hn.trim() || YN.some(k => p[k])) && !confirm('ล้างข้อมูลในการ์ดนี้ และระบุว่าไม่มีผู้ป่วย?')) return;
+        let n = 1; while (S.p[i + n] && S.p[i + n].extra) n++;
+        S.p.splice(i, n, Object.assign(blank(), { empty: true }));
+      }
+      saveDraft(); drawBody();
+    }
     else if (a === 'addcard') { const h = S.p[+d.i].hn.trim(); if (!h) return say('ใส่ HN ก่อน'); S.p.splice(+d.i + 1, 0, Object.assign(blank(), { hn: h, extra: true, pa: 'ไม่มี', ps: 'ไม่มี', ha: 'ไม่มี', hs: 'ไม่มี' })); saveDraft(); drawBody(); }
     else if (a === 'rmcard') { S.p.splice(+d.i, 1); saveDraft(); drawBody(); }
     else if (a === 'time') { S.time = S.time === +d.t ? '' : +d.t; saveDraft(); drawBody(); }
@@ -496,7 +508,7 @@ const PI = (() => {
         const x = top.length ? q('#piTop') : q('#piW' + first); if (x.scrollIntoView) x.scrollIntoView({ block: 'center' });
         return;
       }
-      const ps = S.p.filter(p => p.hn.trim()), warn = [];
+      const ps = S.p.filter(p => !p.empty && p.hn.trim()), warn = [];
       S.p.forEach(p => check(p).warn.forEach(m => warn.push('HN ' + p.hn.trim() + ' • ' + m)));
       const old = await loadMonth(monthOf(S.date)), over = [...new Set(ps.map(p => p.hn.trim()))].filter(h => old.some(r => r.date === S.date && r.time === S.time && r.hn === h));
       if (over.length) warn.push('HN ' + over.join(', ') + ' มีบันทึกวันและเวลานี้แล้ว การบันทึกจะเขียนทับ');
