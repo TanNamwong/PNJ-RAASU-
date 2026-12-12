@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '2.19.0';
+const APP_VERSION = '2.20.0';
 const KEY = 'pnj_raasu_v1';
 const ICONS = ['🌡️','❄️','🧊','🩸','💉','🛡️','📋','❤️','🛏️','💧','🩺','💊','🩹','🧰','🔬','🧪','🦷','🫁','🧠','🚑','🧼','🧴','🏥','⭐','👑','🏆','📅','📝','📊','🔔'];
 const THEMES = {
@@ -130,10 +130,33 @@ function gcatCardsHTML() {
 }
 const PROC = { id: 'proc', name: 'คู่มือการทำหัตถการ', icon: '🩺|🧰', color: '#2f9e8f' };
 let guideMan = ''; // '' = หน้ารวมคู่มือ • 'proc' = คู่มือหัตถการ • อื่นๆ = id ของคู่มือที่เพิ่มเอง
+/* คู่มือระบบสแกนนิ้วเปิดประตู — รหัสผ่านเก็บในเครื่องนี้เท่านั้น ไม่อยู่ในไฟล์แอพหรือไฟล์สำรอง */
+const DOOR = { name: 'คู่มือระบบ สแกนนิ้วเปิดประตู', icon: '👆|🚪', color: '#c2410c' }, DOOR_KEY = 'pnj-door-pw';
+const doorPw = () => { try { return localStorage.getItem(DOOR_KEY) || ''; } catch (e) { return ''; } };
+function doorViewHTML() {
+  const pw = `ใส่ Password ในช่องด้านล่าง แล้วกด OK
+    <input type="password" id="doorPw" class="pi-in" style="margin:8px 0" maxlength="30" autocomplete="off" aria-label="Admin Password" placeholder="ใส่ Admin Password" value="${esc(doorPw())}">
+    <button type="button" class="btn alt sm" data-doorshow>👁 แสดง/ซ่อน</button> <button type="button" class="btn sm" data-doorsave>💾 บันทึก</button>`;
+  const steps = ['กด OK เข้าหน้า Admin Password', null, 'เลือก Right กด OK', 'เลือก Add User กด OK', 'ใส่ข้อมูล Card no. (แตะป้ายชื่อ)', 'ใส่ข้อมูล User ID (รหัสบุคคล)', 'กด OK จากนั้นกด Yes เพื่อบันทึกลายนิ้วมือ', 'วางนิ้วมือค้างไว้จนกว่าจะขึ้น Success', 'กดปุ่ม Back ออกจากการตั้งค่า สู่หน้า Home — เสร็จ'];
+  return `<div class="gbar"><button type="button" class="btn alt sm" data-gback>‹ คู่มือทั้งหมด</button></div>
+    <h3 class="sec gh">${iconTile(DOOR.icon)}<span>${DOOR.name}</span></h3>
+    <div class="gintro">การเพิ่ม User — Add Fingerprint / Card</div>
+    <ol class="gsteps">${steps.map((t, i) => `<li><span class="n">${i + 1}</span><div><p>${t || pw}</p></div></li>`).join('')}</ol>
+    <p class="hint">รหัสผ่านบันทึกไว้ในเครื่องนี้โดยไม่เข้ารหัส ผู้ที่ใช้เครื่องนี้เปิดดูได้</p>`;
+}
+document.addEventListener('click', e => {
+  const i = document.getElementById('doorPw'); if (!i) return;
+  if (e.target.closest('[data-doorshow]')) i.type = i.type === 'password' ? 'text' : 'password';
+  if (e.target.closest('[data-doorsave]')) {
+    const v = i.value.trim();
+    try { v ? localStorage.setItem(DOOR_KEY, v) : localStorage.removeItem(DOOR_KEY); toast(v ? 'บันทึกรหัสผ่านแล้ว' : 'ลบรหัสผ่านแล้ว'); }
+    catch (x) { toast('บันทึกไม่สำเร็จ'); }
+  }
+});
 function manualCardsHTML() {
   const card = (key, m, sub) => { const th = colorOf({ color: m.color });
     return `<div class="card" style="--tint:${th[0]};--acc:${th[1]}"><a class="card-link" href="#" data-gm="${esc(key)}">${iconTile(m.icon)}<span class="name">${esc(m.name)}</span><span class="sub">${esc(sub)}</span><span class="row"><span class="st ok">เปิดดู</span><span class="go">›</span></span></a></div>`; };
-  const items = [card('proc', PROC, db.guides.length + ' หัตถการ'), ...db.manuals.map(m => card(m.id, m, (m.steps || []).length ? m.steps.length + ' ขั้นตอน' : (m.sub || 'คู่มือ')))];
+  const items = [card('proc', PROC, db.guides.length + ' หัตถการ'), card('door', DOOR, '9 ขั้นตอน'), ...db.manuals.map(m => card(m.id, m, (m.steps || []).length ? m.steps.length + ' ขั้นตอน' : (m.sub || 'คู่มือ')))];
   return `<h3 class="sec">📚 คู่มือทั้งหมด</h3><div class="grid" data-d="${density(items.length + 1, false)}">${items.join('')}<button class="card add" data-gmadd><span><span class="plus">+</span>เพิ่มคู่มือ</span></button></div>`;
 }
 function manualViewHTML(m) {
@@ -153,6 +176,7 @@ function guideBodyHTML() {
     return l.length + ml.length ? `<div class="grid" data-d="${density(l.length + ml.length, true)}">${mc.join('')}${l.map(cardHTML).join('')}</div>` : '<div class="empty" style="padding:18px 0">ไม่พบสิ่งที่ค้นหา</div>';
   }
   if (!guideMan) return manualCardsHTML();
+  if (guideMan === 'door') return doorViewHTML();
   if (guideMan !== 'proc') { const m = db.manuals.find(x => x.id === guideMan); if (m) return manualViewHTML(m); guideMan = ''; return manualCardsHTML(); }
   const ed = guideCat && guideCat !== '__none' ? '<button type="button" class="btn alt sm" data-gcedit>✎ แก้ไขหัวข้อนี้</button>' : '';
   return `<div class="gbar"><button type="button" class="btn alt sm" data-gback>‹ คู่มือทั้งหมด</button>${ed}</div>
